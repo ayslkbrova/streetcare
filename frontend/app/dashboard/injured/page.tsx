@@ -1,11 +1,14 @@
 "use client"
 
+import { useState } from "react"
 import Image from "next/image"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import Link from "next/link"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Heart, MapPin, Clock, AlertTriangle, Plus } from "lucide-react"
+import { ReportAnimalModal } from "@/components/report-animal-modal"
 
 const animals = [
   {
@@ -47,6 +50,8 @@ const animals = [
 ]
 
 export default function InjuredAnimalsPage() {
+  const [showReportModal, setShowReportModal] = useState(false)
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -58,7 +63,11 @@ export default function InjuredAnimalsPage() {
             Animals in need of medical attention and community support.
           </p>
         </div>
-        <Button className="w-fit rounded-full" size="lg">
+        <Button
+          className="w-fit rounded-full"
+          size="lg"
+          onClick={() => setShowReportModal(true)}
+        >
           <Plus className="mr-2 h-4 w-4" />
           Report Animal
         </Button>
@@ -66,7 +75,8 @@ export default function InjuredAnimalsPage() {
 
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {animals.map((animal) => (
-          <Card key={animal.id} className="overflow-hidden border-border/60">
+          <Link key={animal.id} href={`/dashboard/injured/${animal.id}`}>
+          <Card className="overflow-hidden border-border/60 transition-shadow hover:shadow-md cursor-pointer">
             <div className="relative aspect-[4/3]">
               <Image
                 src={animal.image}
@@ -132,8 +142,14 @@ export default function InjuredAnimalsPage() {
               </Button>
             </CardContent>
           </Card>
+          </Link>
         ))}
       </div>
+
+      <ReportAnimalModal
+        open={showReportModal}
+        onOpenChange={setShowReportModal}
+      />
     </div>
   )
 }

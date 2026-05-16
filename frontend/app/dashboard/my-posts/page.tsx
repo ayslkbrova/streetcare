@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import Link from "next/link"
 import { Heart, MapPin, Calendar, MoreHorizontal, Plus } from "lucide-react"
 import { AddPostModal } from "@/components/add-post-modal"
 
@@ -93,9 +94,10 @@ export default function MyPostsPage() {
         <CardContent>
           <div className="flex flex-col gap-3">
             {posts.map((post) => (
-              <div
+              <Link
                 key={post.id}
-                className="flex flex-col gap-3 rounded-xl border border-border/60 p-4 transition-colors hover:bg-secondary/30 sm:flex-row sm:items-center sm:justify-between"
+                href={`/dashboard/my-posts/${post.id}`}
+                className="flex flex-col gap-3 rounded-xl border border-border/60 p-4 transition-colors hover:bg-secondary/30 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-start gap-4">
                   <div
@@ -140,7 +142,7 @@ export default function MyPostsPage() {
                     <MoreHorizontal className="h-4 w-4" />
                   </Button>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </CardContent>

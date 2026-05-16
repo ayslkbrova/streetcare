@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import { AddPostModal } from "@/components/add-post-modal"
 import { ReportPetModal } from "@/components/report-pet-modal"
+import { ReportAnimalModal } from "@/components/report-animal-modal"
 
 const stats = [
   {
@@ -58,6 +59,7 @@ const recentActivity = [
     raised: "$1,840",
     goal: "$2,500",
     time: "2 hours ago",
+    href: "/dashboard/my-posts/1",
   },
   {
     id: 2,
@@ -66,6 +68,7 @@ const recentActivity = [
     raised: "$3,200",
     goal: "$3,000",
     time: "5 hours ago",
+    href: "/dashboard/my-posts/3",
   },
   {
     id: 3,
@@ -74,6 +77,7 @@ const recentActivity = [
     raised: null,
     goal: null,
     time: "1 day ago",
+    href: "/dashboard/my-posts/2",
   },
   {
     id: 4,
@@ -82,6 +86,7 @@ const recentActivity = [
     raised: null,
     goal: null,
     time: "2 days ago",
+    href: "/dashboard/injured/1",
   },
 ]
 
@@ -109,6 +114,7 @@ const quickActions = [
 export default function DashboardPage() {
   const [showAddPost, setShowAddPost] = useState(false)
   const [showReportPet, setShowReportPet] = useState(false)
+  const [showReportAnimal, setShowReportAnimal] = useState(false)
 
   return (
     <div className="flex flex-col gap-6">
@@ -177,9 +183,10 @@ export default function DashboardPage() {
           <CardContent>
             <div className="flex flex-col gap-3">
               {recentActivity.map((item) => (
-                <div
+                <Link
                   key={item.id}
-                  className="flex items-center gap-4 rounded-xl border border-border/60 p-4 transition-colors hover:bg-secondary/50"
+                  href={item.href}
+                  className="flex items-center gap-4 rounded-xl border border-border/60 p-4 transition-colors hover:bg-secondary/50 hover:shadow-sm"
                 >
                   <div
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
@@ -226,7 +233,7 @@ export default function DashboardPage() {
                         ? "Injured"
                         : "Shelter"}
                   </Badge>
-                </div>
+                </Link>
               ))}
             </div>
           </CardContent>
@@ -241,30 +248,56 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="flex flex-col gap-3">
-              {quickActions.map((action) => (
-                <Link
-                  key={action.href}
-                  href={action.href}
-                  className="group flex items-start gap-3 rounded-xl border border-border/60 p-4 transition-colors hover:border-primary/30 hover:bg-primary/5"
-                >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 transition-colors group-hover:bg-primary/20">
-                    <action.icon className="h-5 w-5 text-primary" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground">
-                      {action.label}
-                    </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {action.description}
-                    </p>
-                  </div>
-                  <PlusCircle className="ml-auto h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                </Link>
-              ))}
+              {quickActions.map((action) => {
+                const isModal = action.label === "Report Injured Animal"
+                const content = (
+                  <>
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 transition-colors group-hover:bg-primary/20">
+                      <action.icon className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground">
+                        {action.label}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {action.description}
+                      </p>
+                    </div>
+                    <PlusCircle className="ml-auto h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                  </>
+                )
+
+                if (isModal) {
+                  return (
+                    <button
+                      key={action.label}
+                      type="button"
+                      onClick={() => setShowReportAnimal(true)}
+                      className="group flex items-start gap-3 rounded-xl border border-border/60 p-4 text-left transition-colors hover:border-primary/30 hover:bg-primary/5"
+                    >
+                      {content}
+                    </button>
+                  )
+                }
+
+                return (
+                  <Link
+                    key={action.href}
+                    href={action.href}
+                    className="group flex items-start gap-3 rounded-xl border border-border/60 p-4 transition-colors hover:border-primary/30 hover:bg-primary/5"
+                  >
+                    {content}
+                  </Link>
+                )
+              })}
             </div>
           </CardContent>
         </Card>
       </div>
+
+      <AddPostModal open={showAddPost} onOpenChange={setShowAddPost} />
+      <ReportPetModal open={showReportPet} onOpenChange={setShowReportPet} />
+      <ReportAnimalModal open={showReportAnimal} onOpenChange={setShowReportAnimal} />
     </div>
   )
 }

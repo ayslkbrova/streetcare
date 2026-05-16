@@ -5,6 +5,7 @@ import Image from "next/image"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import Link from "next/link"
 import { MapPin, Clock, Phone, Plus } from "lucide-react"
 import { ReportPetModal } from "@/components/report-pet-modal"
 
@@ -90,7 +91,8 @@ export default function LostFoundPage() {
 
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {filtered.map((pet) => (
-          <Card key={pet.id} className="overflow-hidden border-border/60">
+          <Link key={pet.id} href={`/dashboard/lost-found/${pet.id}`}>
+          <Card className="overflow-hidden border-border/60 transition-shadow hover:shadow-md cursor-pointer">
             <div className="relative aspect-[4/3]">
               <Image
                 src={pet.image}
@@ -132,6 +134,7 @@ export default function LostFoundPage() {
               </Button>
             </CardContent>
           </Card>
+          </Link>
         ))}
       </div>
 
