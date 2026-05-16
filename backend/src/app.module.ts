@@ -2,6 +2,12 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AppService } from './app.service';
 import { SupabaseModule } from './supabase/supabase.module';
+import { AuthModule } from './auth/auth.module';
+import { UsersModule } from './users/users.module';
+import { PostsModule } from './posts/posts.module';
+import { AnimalsModule } from './animals/animals.module';
+import { SheltersModule } from './shelters/shelters.module';
+import { CategoriesModule } from './categories/categories.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { join } from 'path';
 
@@ -26,6 +32,12 @@ import { join } from 'path';
       },
     }),
     SupabaseModule,
+    AuthModule,
+    UsersModule,
+    PostsModule,
+    AnimalsModule,
+    SheltersModule,
+    CategoriesModule,
   ],
   controllers: [],
   providers: [AppService],
