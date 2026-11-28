@@ -1,217 +1,106 @@
-# StreetCare - Animal Support Platform
+# StreetCare — Animal Support Platform
 
-A full-stack application for reporting and supporting injured, lost, and abandoned animals in your community.
-
-## Project Structure
+A full-stack app for reporting injured, lost and found street animals, finding shelters, and connecting volunteers.
 
 ```
 streetcare/
-├── frontend/          # Next.js 16 React 19 frontend
-├── backend/           # NestJS backend with TypeORM
+├── frontend/   # Next.js 16 + React 19 + Tailwind 4 + shadcn/ui
+├── backend/    # NestJS 11 + TypeORM + PostgreSQL (Supabase)
 └── README.md
 ```
 
-## Tech Stack
+## Setup
 
-### Frontend
-- **Next.js 16** - React 19 framework
-- **TypeScript** - Type safety
-- **shadcn/ui** - UI components
-- **Tailwind CSS** - Styling
-- **Fetch API** - HTTP requests
+### 1. Backend
 
-### Backend
-- **NestJS** - Node.js framework
-- **TypeORM** - Object-Relational Mapping
-- **PostgreSQL** - Database
-- **Supabase** - Database hosting
-- **bcrypt** - Password hashing
-
-## Setup Instructions
-
-### Prerequisites
-- Node.js 18+
-- pnpm (or npm/yarn)
-- PostgreSQL database (or Supabase)
-
-### Backend Setup
-
-1. Navigate to backend directory:
 ```bash
 cd backend
-```
-
-2. Install dependencies:
-```bash
 pnpm install
+cp .env.example .env      # then fill in the values (see comments inside)
+pnpm dev                  # http://localhost:3001
 ```
 
-3. Create `.env` file (copy from `.env.example`):
-```bash
-cp .env.example .env
-```
+Values for `.env` come from the Supabase dashboard:
 
-4. Update `.env` with your configuration:
-```
-DATABASE_URL=postgresql://user:password@localhost:5432/streetcare
-SUPABASE_URL=your-supabase-url
-SUPABASE_KEY=your-supabase-key
-PORT=3001
-FRONTEND_URL=http://localhost:3000
-```
+| Variable | Where to find it |
+|---|---|
+| `DATABASE_URL` | **Connect → Direct → Session pooler → URI** (replace `[YOUR-PASSWORD]`) |
+| `SUPABASE_URL` | Project home page / **Settings → API Keys** |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Settings → API Keys → Secret key** (backend only!) |
+| `JWT_SECRET` | Generate: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 
-5. Start the backend:
-```bash
-pnpm dev
-```
+In development, TypeORM creates the tables automatically on first start (`synchronize`).
+In production (`NODE_ENV=production`) this is turned off.
+The backend sets `process.env.TZ = 'UTC'` before loading the application so database
+timestamps are parsed consistently. For existing databases, stop the backend, run
+`backend/scripts/timestamps-to-timestamptz.sql` in the Supabase SQL editor, then start
+the backend again. Do not start it during the migration; the entity date columns are
+`timestamptz` and should already match the converted schema when synchronization runs.
 
-Backend will run on `http://localhost:3001`
+### 2. Frontend
 
-### Frontend Setup
-
-1. Navigate to frontend directory:
 ```bash
 cd frontend
-```
-
-2. Install dependencies:
-```bash
 pnpm install
+cp .env.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:3001
+pnpm dev                     # http://localhost:3000
 ```
 
-3. Create `.env.local` file (copy from `.env.example`):
-```bash
-cp .env.example .env.local
-```
+## Authentication
 
-4. Update `.env.local` if needed:
-```
-NEXT_PUBLIC_API_URL=http://localhost:3001
-```
+1. `POST /auth/register` or `POST /auth/login` returns a signed **JWT** (valid 7 days).
+2. The frontend stores it and sends `Authorization: Bearer <token>` with every request.
+3. Protected routes use `JwtAuthGuard`; the controller reads the user with `@CurrentUser()`.
+4. The user id is **always taken from the token**, never from the request body — so nobody can edit or delete someone else's data (`403 Forbidden`).
+5. Every request body is validated by DTOs (`class-validator`); unknown fields are rejected with `400`.
 
-5. Start the frontend:
-```bash
-pnpm dev
-```
+## API
 
-Frontend will run on `http://localhost:3000`
+🔒 = requires `Authorization: Bearer <token>`
 
-## API Endpoints
-
-### Authentication
-- `POST /auth/register` - Register new user
-- `POST /auth/login` - Login user
-- `POST /auth/logout` - Logout
+### Auth
+- `POST /auth/register` — `{ email, password, confirmPassword, firstName?, lastName? }`
+- `POST /auth/login` — `{ email, password }`
+- `POST /auth/logout`
 
 ### Users
-- `GET /users` - Get all users
-- `GET /users/:id` - Get user profile
-- `PUT /users/:id` - Update user profile
-- `DELETE /users/:id` - Delete account
+- 🔒 `GET /users/me` · 🔒 `PUT /users/me` · 🔒 `DELETE /users/me`
+- `GET /users/:id` — public profile (no email/phone)
 
-### Posts (Donations/Help Requests)
-- `POST /posts` - Create post
-- `GET /posts` - Get all posts
-- `GET /posts/:id` - Get post details
-- `GET /posts/user/:userId` - Get user's posts
-- `PUT /posts/:id` - Update post
-- `DELETE /posts/:id` - Delete post
+### Posts (help requests)
+- `GET /posts` · `GET /posts/:id` · `GET /posts/user/:userId`
+- 🔒 `GET /posts/me` · 🔒 `POST /posts` · 🔒 `PUT /posts/:id` · 🔒 `DELETE /posts/:id`
 
-### Injured Animals
-- `POST /animals/injured` - Report injured animal
-- `GET /animals/injured` - Get all injured animals
-- `GET /animals/injured/:id` - Get details
-- `PUT /animals/injured/:id` - Update report
-- `DELETE /animals/injured/:id` - Delete report
+### Injured animals
+- `GET /animals/injured` · `GET /animals/injured/:id`
+- 🔒 `GET /animals/injured/me` · 🔒 `POST /animals/injured` · 🔒 `PUT /animals/injured/:id` · 🔒 `DELETE /animals/injured/:id`
 
-### Lost/Found Animals
-- `POST /animals/lost-found` - Report lost/found animal
-- `GET /animals/lost-found` - Get all reports
-- `GET /animals/lost-found/:id` - Get details
-- `PUT /animals/lost-found/:id` - Update report
-- `DELETE /animals/lost-found/:id` - Delete report
+### Lost & found
+- `GET /animals/lost-found` · `GET /animals/lost-found/:id`
+- 🔒 `GET /animals/lost-found/me` · 🔒 `POST /animals/lost-found` · 🔒 `PUT /animals/lost-found/:id` · 🔒 `DELETE /animals/lost-found/:id`
 
 ### Shelters
-- `POST /shelters` - Create shelter
-- `GET /shelters` - Get all shelters
-- `GET /shelters/:id` - Get shelter details
-- `GET /shelters/user/:userId` - Get user's shelters
-- `PUT /shelters/:id` - Update shelter
-- `DELETE /shelters/:id` - Delete shelter
+- `GET /shelters` · `GET /shelters/:id` · `GET /shelters/user/:userId`
+- 🔒 `GET /shelters/me` · 🔒 `POST /shelters` (always created as `pending`) · 🔒 `PUT /shelters/:id` · 🔒 `DELETE /shelters/:id`
+
+### Image uploads (Supabase Storage)
+- 🔒 `POST /uploads/signed-url` — `{ fileName, contentType }` → `{ signedUrl, publicUrl, path }`
+
+Flow: the frontend calls `uploadImage(file)` from `lib/api/uploads.ts`, which gets a signed URL,
+uploads the file directly to the `animal-images` bucket, and returns `publicUrl`.
+Send that URL as `imageUrl` when creating a post or report. Max 5 MB, JPEG/PNG/WEBP.
 
 ### Categories
-- `GET /categories` - Get all categories
-- `GET /categories/animals` - Get animal categories
-- `GET /categories/posts` - Get post categories
+- `GET /categories` · `GET /categories/animals` · `GET /categories/posts`
 
-## Features Implemented
+## Roadmap
 
-### Backend
-- ✅ Authentication (Login/Register/Logout)
-- ✅ User management
-- ✅ Post CRUD operations
-- ✅ Injured animal reporting
-- ✅ Lost/Found animal reporting
-- ✅ Shelter management
-- ✅ Categories
-- ✅ CORS enabled
-- ✅ Error handling
-
-### Frontend
-- ✅ API Client with token management
-- ✅ Login page with API integration
-- ✅ Registration page with API integration
-- ✅ Dashboard with post listings
-- ✅ Home page
-- ✅ Environment variable configuration
-
-## Development Workflow
-
-1. Make changes to backend/frontend
-2. Changes auto-reload with `pnpm dev`
-3. Test API calls in browser console or tools like Postman/Thunder Client
-4. Check logs in terminal for debugging
-
-## Authentication Flow
-
-1. User fills login form
-2. Frontend calls `POST /auth/login`
-3. Backend validates credentials
-4. Backend returns JWT token
-5. Frontend stores token in localStorage
-6. All subsequent requests include `Authorization: Bearer {token}`
-7. API client automatically adds token to headers
-
-## Error Handling
-
-- Backend returns consistent error responses
-- Frontend catches and displays user-friendly error messages
-- Check browser console for detailed logs with `[v0]` prefix
-
-## Next Steps
-
-1. Connect more pages to API (profile, create post, view shelters, etc.)
-2. Implement image uploads for posts/animals
-3. Add geolocation features for map view
-4. Add real-time notifications
-5. Deploy to production
-
-## Troubleshooting
-
-### Backend won't start
-- Check DATABASE_URL is correct
-- Ensure PostgreSQL is running
-- Check port 3001 is available
-
-### Frontend can't connect to backend
-- Verify NEXT_PUBLIC_API_URL is correct
-- Check CORS is enabled in backend
-- Check network tab in browser DevTools
-
-### Login fails
-- Check backend logs for authentication errors
-- Verify user exists in database
-- Check password is correct
+- [ ] Connect dashboard pages (injured, lost & found, map, my posts, settings) to the API — they still show sample data
+- [ ] Location: latitude/longitude + PostGIS, `GET /animals/nearby?lat&lng&radius=200`
+- [ ] Notifications
+- [ ] Admin role (approve shelters)
+- [ ] Donations
+- [ ] Migrations instead of `synchronize` before going to production
 
 ## License
 

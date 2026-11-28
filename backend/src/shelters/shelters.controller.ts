@@ -1,62 +1,69 @@
 import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Param,
   Body,
+  Controller,
+  Delete,
+  Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+  UseGuards,
 } from '@nestjs/common';
 import { SheltersService } from './shelters.service';
 import { CreateShelterDto } from './dto/create-shelter.dto';
+import { UpdateShelterDto } from './dto/update-shelter.dto';
 import { ShelterResponseDto } from './dto/shelter-response.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import type { JwtPayload } from '../auth/jwt-payload';
 
 @Controller('shelters')
 export class SheltersController {
-  constructor(private sheltersService: SheltersService) {}
-
-  @Post()
-  @HttpCode(HttpStatus.CREATED)
-  async createShelter(
-    @Body() createShelterDto: CreateShelterDto & { userId: number },
-  ): Promise<ShelterResponseDto> {
-    const { userId, ...dto } = createShelterDto;
-    return this.sheltersService.createShelter(userId, dto);
-  }
+  constructor(private readonly sheltersService: SheltersService) {}
 
   @Get()
-  async getAllShelters(): Promise<ShelterResponseDto[]> {
-    return this.sheltersService.getAllShelters();
+  findAll(): Promise<ShelterResponseDto[]> {
+    return this.sheltersService.findAll();
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  findMine(@CurrentUser() user: JwtPayload): Promise<ShelterResponseDto[]> {
+    return this.sheltersService.findAll(user.sub);
   }
 
   @Get('user/:userId')
-  async getSheltersByUser(@Param('userId') userId: string): Promise<ShelterResponseDto[]> {
-    return this.sheltersService.getSheltersByUser(parseInt(userId));
+  findByUser(@Param('userId', ParseIntPipe) userId: number): Promise<ShelterResponseDto[]> {
+    return this.sheltersService.findAll(userId);
   }
 
   @Get(':id')
-  async getShelterById(@Param('id') shelterId: string): Promise<ShelterResponseDto> {
-    return this.sheltersService.getShelterById(parseInt(shelterId));
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<ShelterResponseDto> {
+    return this.sheltersService.findOne(id);
+  }
+
+  @Post()
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.CREATED)
+  create(@CurrentUser() user: JwtPayload, @Body() dto: CreateShelterDto): Promise<ShelterResponseDto> {
+    return this.sheltersService.create(user.sub, dto);
   }
 
   @Put(':id')
-  @HttpCode(HttpStatus.OK)
-  async updateShelter(
-    @Param('id') shelterId: string,
-    @Body() updateShelterDto: Partial<CreateShelterDto> & { userId: number },
+  @UseGuards(JwtAuthGuard)
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: UpdateShelterDto,
   ): Promise<ShelterResponseDto> {
-    const { userId, ...dto } = updateShelterDto;
-    return this.sheltersService.updateShelter(parseInt(shelterId), userId, dto);
+    return this.sheltersService.update(id, user.sub, dto);
   }
 
   @Delete(':id')
-  @HttpCode(HttpStatus.OK)
-  async deleteShelter(
-    @Param('id') shelterId: string,
-    @Body() body: { userId: number },
-  ): Promise<{ message: string }> {
-    return this.sheltersService.deleteShelter(parseInt(shelterId), body.userId);
+  @UseGuards(JwtAuthGuard)
+  remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: JwtPayload): Promise<{ message: string }> {
+    return this.sheltersService.remove(id, user.sub);
   }
 }

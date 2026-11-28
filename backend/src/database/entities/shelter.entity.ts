@@ -3,14 +3,16 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { UserEntity } from './user.entity';
-import { ShelterType } from 'src/shared/enums/shelter.type.enum';
-import { ShelterStatus } from 'src/shared/enums/shelter.status.enum';
+import { ShelterType } from '../../shared/enums/shelter.type.enum';
+import { ShelterStatus } from '../../shared/enums/shelter.status.enum';
+import { ContentLanguage } from '../../shared/enums/content-language.enum';
 
 
 @Entity('shelters')
@@ -31,8 +33,15 @@ export class ShelterEntity extends BaseEntity {
   @Column({ length: 255 })
   address: string;
 
-  @Column({ length: 255, nullable: true })
-  location: string;
+  @Column({ type: 'enum', enum: ContentLanguage, enumName: 'shelters_language_enum', default: ContentLanguage.AZ })
+  language: ContentLanguage;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  location: string | null;
+
+  @Index({ spatial: true })
+  @Column({ type: 'geography', spatialFeatureType: 'Point', srid: 4326, nullable: true })
+  location_point: { type: 'Point'; coordinates: [number, number] } | null;
 
   @Column({
     type: 'enum',
@@ -40,14 +49,14 @@ export class ShelterEntity extends BaseEntity {
   })
   type: ShelterType;
 
-  @Column({ length: 50, nullable: true })
-  phone: string;
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  phone: string | null;
 
-  @Column({ length: 100, nullable: true })
-  working_hours: string;
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  working_hours: string | null;
 
   @Column({ type: 'text', nullable: true })
-  description: string;
+  description: string | null;
 
   @Column({
     type: 'enum',
@@ -56,9 +65,9 @@ export class ShelterEntity extends BaseEntity {
   })
   status: ShelterStatus;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: 'timestamptz' })
   created_at: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: 'timestamptz' })
   updated_at: Date;
 }

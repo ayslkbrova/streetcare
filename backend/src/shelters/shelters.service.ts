@@ -1,126 +1,111 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ShelterEntity } from '../database/entities/shelter.entity';
-import { UserEntity } from '../database/entities/user.entity';
+import { ShelterStatus } from '../shared/enums/shelter.status.enum';
+import { ContentLanguage } from '../shared/enums/content-language.enum';
+import { assertOwner, displayName, USER_WITH_PROFILE } from '../common/user-display';
+import { createLocationPoint, locationCoordinatesFromRaw } from '../shared/location-point';
 import { CreateShelterDto } from './dto/create-shelter.dto';
+import { UpdateShelterDto } from './dto/update-shelter.dto';
 import { ShelterResponseDto } from './dto/shelter-response.dto';
 
 @Injectable()
 export class SheltersService {
-  async createShelter(
-    userId: number,
-    createShelterDto: CreateShelterDto,
-  ): Promise<ShelterResponseDto> {
-    const user = await UserEntity.findOne({ where: { id: userId } });
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
-    const shelter = new ShelterEntity();
-    shelter.user_id = userId;
-    shelter.title = createShelterDto.title;
-    shelter.address = createShelterDto.address;
-    shelter.location = createShelterDto.location || null;
-    shelter.type = createShelterDto.type;
-    shelter.phone = createShelterDto.phone || null;
-    shelter.working_hours = createShelterDto.workingHours || null;
-    shelter.description = createShelterDto.description || null;
-    shelter.status = createShelterDto.status || 'PENDING';
-
-    await shelter.save();
-
-    return this.shelterToResponse(shelter, user.email);
-  }
-
-  async getAllShelters(): Promise<ShelterResponseDto[]> {
-    const shelters = await ShelterEntity.find({
-      relations: ['user'],
-      order: { created_at: 'DESC' },
+  async create(userId: number, dto: CreateShelterDto): Promise<ShelterResponseDto> {
+    const shelter = ShelterEntity.create({
+      user_id: userId,
+      title: dto.title,
+      address: dto.address,
+      language: dto.language ?? ContentLanguage.AZ,
+      location: dto.location ?? null,
+      location_point: createLocationPoint(dto.latitude, dto.longitude),
+      type: dto.type,
+      phone: dto.phone ?? null,
+      working_hours: dto.workingHours ?? null,
+      description: dto.description ?? null,
+      status: ShelterStatus.PENDING,
     });
-
-    return shelters.map((shelter) => this.shelterToResponse(shelter, shelter.user.email));
-  }
-
-  async getShelterById(shelterId: number): Promise<ShelterResponseDto> {
-    const shelter = await ShelterEntity.findOne({
-      where: { id: shelterId },
-      relations: ['user'],
-    });
-
-    if (!shelter) {
-      throw new NotFoundException('Shelter not found');
-    }
-
-    return this.shelterToResponse(shelter, shelter.user.email);
-  }
-
-  async updateShelter(
-    shelterId: number,
-    userId: number,
-    updateShelterDto: Partial<CreateShelterDto>,
-  ): Promise<ShelterResponseDto> {
-    const shelter = await ShelterEntity.findOne({ where: { id: shelterId } });
-    if (!shelter) {
-      throw new NotFoundException('Shelter not found');
-    }
-
-    if (shelter.user_id !== userId) {
-      throw new NotFoundException('Unauthorized to update this shelter');
-    }
-
-    if (updateShelterDto.title) shelter.title = updateShelterDto.title;
-    if (updateShelterDto.address) shelter.address = updateShelterDto.address;
-    if (updateShelterDto.location) shelter.location = updateShelterDto.location;
-    if (updateShelterDto.type) shelter.type = updateShelterDto.type;
-    if (updateShelterDto.phone) shelter.phone = updateShelterDto.phone;
-    if (updateShelterDto.workingHours) shelter.working_hours = updateShelterDto.workingHours;
-    if (updateShelterDto.description) shelter.description = updateShelterDto.description;
-    if (updateShelterDto.status) shelter.status = updateShelterDto.status;
-
     await shelter.save();
-
-    const user = await UserEntity.findOne({ where: { id: userId } });
-    return this.shelterToResponse(shelter, user.email);
+    return this.findOne(shelter.id);
   }
 
-  async deleteShelter(shelterId: number, userId: number): Promise<{ message: string }> {
-    const shelter = await ShelterEntity.findOne({ where: { id: shelterId } });
-    if (!shelter) {
-      throw new NotFoundException('Shelter not found');
-    }
+  async findAll(userId?: number): Promise<ShelterResponseDto[]> {
+    const query = this.shelterQuery().orderBy('shelter.created_at', 'DESC');
+    if (userId !== undefined) query.andWhere('shelter.user_id = :userId', { userId });
+    const { entities, raw } = await query.getRawAndEntities();
+    return entities.map((shelter, index) =>
+      this.toResponse(shelter, locationCoordinatesFromRaw(raw[index])),
+    );
+  }
 
-    if (shelter.user_id !== userId) {
-      throw new NotFoundException('Unauthorized to delete this shelter');
-    }
+  async findOne(id: number): Promise<ShelterResponseDto> {
+    const { entities, raw } = await this.shelterQuery()
+      .andWhere('shelter.id = :id', { id })
+      .getRawAndEntities();
+    if (!entities[0]) throw new NotFoundException('Shelter not found');
+    return this.toResponse(entities[0], locationCoordinatesFromRaw(raw[0]));
+  }
 
-    await shelter.remove();
+  async update(id: number, userId: number, dto: UpdateShelterDto): Promise<ShelterResponseDto> {
+    const s = await this.getOrFail(id);
+    assertOwner(s.user_id, userId, 'shelters');
+
+    if (dto.title !== undefined) s.title = dto.title;
+    if (dto.address !== undefined) s.address = dto.address;
+    if (dto.language !== undefined) s.language = dto.language;
+    if (dto.location !== undefined) s.location = dto.location;
+    if (dto.latitude !== undefined || dto.longitude !== undefined) {
+      s.location_point = createLocationPoint(dto.latitude, dto.longitude);
+    }
+    if (dto.type !== undefined) s.type = dto.type;
+    if (dto.phone !== undefined) s.phone = dto.phone;
+    if (dto.workingHours !== undefined) s.working_hours = dto.workingHours;
+    if (dto.description !== undefined) s.description = dto.description;
+
+    await s.save();
+    return this.findOne(id);
+  }
+
+  async remove(id: number, userId: number): Promise<{ message: string }> {
+    const s = await this.getOrFail(id);
+    assertOwner(s.user_id, userId, 'shelters');
+    await s.remove();
     return { message: 'Shelter deleted successfully' };
   }
 
-  async getSheltersByUser(userId: number): Promise<ShelterResponseDto[]> {
-    const shelters = await ShelterEntity.find({
-      where: { user_id: userId },
-      relations: ['user'],
-      order: { created_at: 'DESC' },
-    });
-
-    return shelters.map((shelter) => this.shelterToResponse(shelter, shelter.user.email));
+  private async getOrFail(id: number): Promise<ShelterEntity> {
+    const s = await ShelterEntity.findOne({ where: { id }, relations: USER_WITH_PROFILE });
+    if (!s) throw new NotFoundException('Shelter not found');
+    return s;
   }
 
-  private shelterToResponse(shelter: ShelterEntity, userName: string): ShelterResponseDto {
+  private shelterQuery() {
+    return ShelterEntity.createQueryBuilder('shelter')
+      .leftJoinAndSelect('shelter.user', 'user')
+      .leftJoinAndSelect('user.profile', 'profile')
+      .addSelect('ST_Y(shelter.location_point::geometry)', 'latitude')
+      .addSelect('ST_X(shelter.location_point::geometry)', 'longitude');
+  }
+
+  private toResponse(
+    s: ShelterEntity,
+    coordinates: { latitude: number | null; longitude: number | null },
+  ): ShelterResponseDto {
     return {
-      id: shelter.id,
-      title: shelter.title,
-      address: shelter.address,
-      location: shelter.location,
-      type: shelter.type,
-      phone: shelter.phone,
-      workingHours: shelter.working_hours,
-      description: shelter.description,
-      status: shelter.status,
-      userId: shelter.user_id,
-      userName,
-      createdAt: shelter.created_at,
-      updatedAt: shelter.updated_at,
+      id: s.id,
+      title: s.title,
+      address: s.address,
+      language: s.language,
+      location: s.location,
+      ...coordinates,
+      type: s.type,
+      phone: s.phone,
+      workingHours: s.working_hours,
+      description: s.description,
+      status: s.status,
+      userId: s.user_id,
+      userName: displayName(s.user),
+      createdAt: s.created_at,
+      updatedAt: s.updated_at,
     };
   }
 }

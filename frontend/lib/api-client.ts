@@ -33,6 +33,9 @@ export class ApiClient {
   }
 
   getToken(): string | null {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('auth_token');
+    }
     return this.token;
   }
 
@@ -48,8 +51,9 @@ export class ApiClient {
       'Content-Type': 'application/json',
     };
 
-    if (this.token) {
-      headers['Authorization'] = `Bearer ${this.token}`;
+    const token = this.getToken();
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
     }
 
     return headers;
@@ -67,13 +71,20 @@ export class ApiClient {
         headers: this.getHeaders(),
       });
 
-      const data = await response.json();
+      // Some responses have no body; don't crash on response.json()
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : null;
+
+      if (response.status === 401 && this.getToken()) {
+        // Token expired or invalid → forget it so the app sends the user to /login
+        this.clearToken();
+        if (typeof window !== 'undefined') localStorage.removeItem('auth_user');
+      }
 
       if (!response.ok) {
-        console.error('[API Error]', response.status, data);
-        return {
-          error: data.message || 'An error occurred',
-        };
+        // NestJS validation errors come as message: string[]
+        const message = Array.isArray(data?.message) ? data.message.join(', ') : data?.message;
+        return { error: message || `Request failed (${response.status})` };
       }
 
       return { data };

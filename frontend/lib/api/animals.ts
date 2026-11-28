@@ -1,79 +1,99 @@
 'use client';
 
 import { apiClient } from '../api-client';
+import type { ContentLanguage } from '../content-language';
 
-export interface CreateAnimalRequest {
-  description: string;
+export type UrgencyLevel = 'low' | 'moderate' | 'urgent' | 'critical';
+export type Species = 'dog' | 'cat' | 'bird' | 'other';
+
+// ---------- Injured ----------
+export interface CreateInjuredAnimalRequest {
+  animalName?: string;
+  species?: Species;
+  language?: ContentLanguage;
+  condition: string;
   location: string;
-  animalType?: string;
-  urgencyLevel?: string;
-  status?: string;
-  contact?: string;
-  reward?: number;
-  userId?: number;
+  latitude?: number;
+  longitude?: number;
+  urgencyLevel?: UrgencyLevel;
+  fundingGoal?: number;
+  contactPhone?: string;
+  imageUrl?: string;
+  status?: 'active' | 'resolved' | 'closed';
 }
 
-export interface AnimalResponse {
+export interface InjuredAnimalResponse extends Required<Omit<CreateInjuredAnimalRequest, 'animalName' | 'species' | 'fundingGoal' | 'contactPhone' | 'imageUrl' | 'latitude' | 'longitude'>> {
   id: number;
-  description: string;
-  location: string;
-  animalType?: string;
-  status: string;
+  animalName: string | null;
+  species: Species | null;
+  language: ContentLanguage;
+  latitude: number | null;
+  longitude: number | null;
+  fundingGoal: number | null;
+  amountRaised: number;
+  contactPhone: string | null;
+  imageUrl: string | null;
   userId: number;
   userName: string;
-  contact?: string;
-  urgencyLevel?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ---------- Lost / Found ----------
+export interface CreateLostFoundRequest {
+  status: 'lost' | 'found';
+  petName?: string;
+  species?: Species;
+  language?: ContentLanguage;
+  breed?: string;
+  location: string;
+  latitude?: number;
+  longitude?: number;
+  description: string;
+  contactPhone?: string;
   reward?: number;
-  createdAt: Date;
-  updatedAt: Date;
+  imageUrl?: string;
+}
+
+export interface LostFoundResponse {
+  id: number;
+  status: 'lost' | 'found';
+  petName: string | null;
+  species: Species | null;
+  language: ContentLanguage;
+  breed: string | null;
+  location: string;
+  latitude: number | null;
+  longitude: number | null;
+  description: string;
+  contactPhone: string | null;
+  reward: number | null;
+  imageUrl: string | null;
+  isResolved: boolean;
+  userId: number;
+  userName: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export const animalsService = {
-  // Injured Animals
-  async createInjuredAnimal(data: CreateAnimalRequest): Promise<{ data?: AnimalResponse; error?: string }> {
-    return apiClient.post<AnimalResponse>('/animals/injured', data);
-  },
+  // Injured
+  createInjuredAnimal: (data: CreateInjuredAnimalRequest) =>
+    apiClient.post<InjuredAnimalResponse>('/animals/injured', data),
+  getInjuredAnimals: () => apiClient.get<InjuredAnimalResponse[]>('/animals/injured'),
+  getMyInjuredAnimals: () => apiClient.get<InjuredAnimalResponse[]>('/animals/injured/me'),
+  getInjuredAnimalById: (id: number) => apiClient.get<InjuredAnimalResponse>(`/animals/injured/${id}`),
+  updateInjuredAnimal: (id: number, data: Partial<CreateInjuredAnimalRequest>) =>
+    apiClient.put<InjuredAnimalResponse>(`/animals/injured/${id}`, data),
+  deleteInjuredAnimal: (id: number) => apiClient.delete<{ message: string }>(`/animals/injured/${id}`),
 
-  async getInjuredAnimals(): Promise<{ data?: AnimalResponse[]; error?: string }> {
-    return apiClient.get<AnimalResponse[]>('/animals/injured');
-  },
-
-  async getInjuredAnimalById(animalId: number): Promise<{ data?: AnimalResponse; error?: string }> {
-    return apiClient.get<AnimalResponse>(`/animals/injured/${animalId}`);
-  },
-
-  async updateInjuredAnimal(
-    animalId: number,
-    data: Partial<CreateAnimalRequest>,
-  ): Promise<{ data?: AnimalResponse; error?: string }> {
-    return apiClient.put<AnimalResponse>(`/animals/injured/${animalId}`, data);
-  },
-
-  async deleteInjuredAnimal(animalId: number, userId: number): Promise<{ data?: { message: string }; error?: string }> {
-    return apiClient.delete<{ message: string }>(`/animals/injured/${animalId}`, { userId });
-  },
-
-  // Lost/Found Animals
-  async createLostFoundAnimal(data: CreateAnimalRequest): Promise<{ data?: AnimalResponse; error?: string }> {
-    return apiClient.post<AnimalResponse>('/animals/lost-found', data);
-  },
-
-  async getLostFoundAnimals(): Promise<{ data?: AnimalResponse[]; error?: string }> {
-    return apiClient.get<AnimalResponse[]>('/animals/lost-found');
-  },
-
-  async getLostFoundAnimalById(animalId: number): Promise<{ data?: AnimalResponse; error?: string }> {
-    return apiClient.get<AnimalResponse>(`/animals/lost-found/${animalId}`);
-  },
-
-  async updateLostFoundAnimal(
-    animalId: number,
-    data: Partial<CreateAnimalRequest>,
-  ): Promise<{ data?: AnimalResponse; error?: string }> {
-    return apiClient.put<AnimalResponse>(`/animals/lost-found/${animalId}`, data);
-  },
-
-  async deleteLostFoundAnimal(animalId: number, userId: number): Promise<{ data?: { message: string }; error?: string }> {
-    return apiClient.delete<{ message: string }>(`/animals/lost-found/${animalId}`, { userId });
-  },
+  // Lost / Found
+  createLostFoundAnimal: (data: CreateLostFoundRequest) =>
+    apiClient.post<LostFoundResponse>('/animals/lost-found', data),
+  getLostFoundAnimals: () => apiClient.get<LostFoundResponse[]>('/animals/lost-found'),
+  getMyLostFoundAnimals: () => apiClient.get<LostFoundResponse[]>('/animals/lost-found/me'),
+  getLostFoundAnimalById: (id: number) => apiClient.get<LostFoundResponse>(`/animals/lost-found/${id}`),
+  updateLostFoundAnimal: (id: number, data: Partial<CreateLostFoundRequest> & { isResolved?: boolean }) =>
+    apiClient.put<LostFoundResponse>(`/animals/lost-found/${id}`, data),
+  deleteLostFoundAnimal: (id: number) => apiClient.delete<{ message: string }>(`/animals/lost-found/${id}`),
 };

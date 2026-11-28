@@ -1,0 +1,843 @@
+{
+  "common": {
+    "metadataTitle": "StreetCare — Heyvanlara dəstək olun",
+    "metadataDescription": "Yaralı, itmiş və sahibsiz heyvanlara kömək edən icma platforması.",
+    "sharedComponents": {
+      "languageSwitcher": {
+        "selectLanguage": "Dili seçin",
+        "currentLanguage": "cari dil"
+      }
+    },
+    "close": "Bağla",
+    "remove": "Sil"
+  },
+  "relativeTime": {
+    "justNow": "indicə",
+    "minutes": "{n, plural, one {# dəqiqə əvvəl} other {# dəqiqə əvvəl}}",
+    "hours": "{n, plural, one {# saat əvvəl} other {# saat əvvəl}}",
+    "days": "{n, plural, one {# gün əvvəl} other {# gün əvvəl}}",
+    "weeks": "{n, plural, one {# həftə əvvəl} other {# həftə əvvəl}}"
+  },
+  "contentLanguage": {
+    "writtenIn": "Yazı dili",
+    "az": "Azərbaycan dilində",
+    "en": "İngilis dilində",
+    "ru": "Rus dilində",
+    "options": {
+      "az": "Azərbaycanca",
+      "en": "İngiliscə",
+      "ru": "Rusca"
+    }
+  },
+  "enums": {
+    "species": {
+      "dog": "İt",
+      "cat": "Pişik",
+      "bird": "Quş",
+      "other": "Digər"
+    },
+    "category": {
+      "medical": "Tibbi yardım",
+      "food": "Yem və ləvazimat",
+      "shelter": "Sığınacaq",
+      "sterilization": "Sterilizasiya",
+      "other": "Digər"
+    },
+    "urgency": {
+      "low": "Aşağı",
+      "moderate": "Orta",
+      "urgent": "Təcili",
+      "critical": "Çox təcili"
+    },
+    "status": {
+      "active": "Aktiv",
+      "completed": "Tamamlanıb",
+      "closed": "Bağlanıb",
+      "resolved": "Həll edilib",
+      "lost": "İtmiş",
+      "found": "Tapılmış",
+      "pending": "Baxış gözləyir",
+      "approved": "Təsdiqlənib"
+    },
+    "shelterType": {
+      "shelter": "Sığınacaq",
+      "feeding": "Yemləmə məntəqəsi",
+      "colony": "Koloniya"
+    }
+  },
+  "errors": {
+    "invalidCredentials": "E-poçt və ya şifrə yanlışdır.",
+    "emailAlreadyRegistered": "Bu e-poçt artıq qeydiyyatdan keçib.",
+    "passwordsDoNotMatch": "Şifrələr uyğun gəlmir.",
+    "missingAccessToken": "Daxil olmaq üçün hesabınıza giriş etməlisiniz.",
+    "invalidOrExpiredToken": "Giriş müddəti bitib. Zəhmət olmasa, yenidən daxil olun.",
+    "userNotFound": "İstifadəçi tapılmadı.",
+    "postNotFound": "Elan tapılmadı.",
+    "injuredReportNotFound": "Yaralı heyvan bildirişi tapılmadı.",
+    "lostFoundReportNotFound": "İtmiş və tapılmış heyvan bildirişi tapılmadı.",
+    "shelterNotFound": "Sığınacaq tapılmadı.",
+    "forbidden": "Bu əməliyyatı yerinə yetirmək üçün icazəniz yoxdur.",
+    "sharedComponents": {
+      "auth": {
+        "formError": "Forma xətası"
+      }
+    }
+  },
+  "nav": {
+    "sharedComponents": {
+      "navbar": {
+        "map": "Xəritə",
+        "donate": "İanə et",
+        "lostFound": "İtmiş və tapılmış heyvanlar",
+        "login": "Daxil ol",
+        "getStarted": "Başla",
+        "openMenu": "Naviqasiya menyusunu aç",
+        "closeMenu": "Naviqasiya menyusunu bağla"
+      }
+    }
+  },
+  "hero": {
+    "sharedComponents": {
+      "landing": {
+        "badge": "Dünyada 200-dən çox icmanın dəstəyi ilə",
+        "titlePrefix": "Küçə heyvanlarının hər biri",
+        "titleAccent": "qayğıya layiqdir",
+        "description": "StreetCare qayğıkeş insanları köməyə ehtiyacı olan küçə heyvanları ilə birləşdirir. Sığınacaqları tapın, müalicələri maliyyələşdirin və itmiş ev heyvanlarını ailələrinə qovuşdurun.",
+        "supportNow": "İndi dəstək ol",
+        "exploreMap": "Xəritəni araşdır",
+        "animalsHelped": "Kömək edilən heyvanlar",
+        "activeShelters": "Aktiv sığınacaqlar",
+        "fundsRaised": "Toplanan vəsait",
+        "heroImageAlt": "Xilas edilmiş küçə balasını tutan könüllü",
+        "donations": "{count, plural, one {# ianə} few {# ianə} many {# ianə} other {# ianə}}",
+        "thisWeek": "Təkcə bu həftə",
+        "volunteers": "{count, plural, one {# könüllü} few {# könüllü} many {# könüllü} other {# könüllü}}",
+        "activeThisMonth": "Bu ay aktiv"
+      }
+    }
+  },
+  "features": {
+    "sharedComponents": {
+      "landing": {
+        "badge": "İş prinsipi",
+        "title": "Fərq yaratmaq üçün lazım olan hər şey",
+        "description": "StreetCare heç bir küçə heyvanının köməksiz qalmaması üçün alətlər və icma dəstəyi təqdim edir.",
+        "items": {
+          "shelterMap": {
+            "title": "İnteraktiv sığınacaq xəritəsi",
+            "description": "Real vaxt məlumatları və istiqamətlərlə yaxınlıqdakı sığınacaq və yemləmə məntəqələrini tapın."
+          },
+          "donations": {
+            "title": "Birbaşa ianələr",
+            "description": "İanənizin 100%-i ehtiyacı olan heyvanların tibbi qayğısına, yeməyinə və sığınacağına yönəlir."
+          },
+          "lostFound": {
+            "title": "İtmiş və tapılmış heyvanlar şəbəkəsi",
+            "description": "Heyvansevərlər şəbəkəsində itmiş ev heyvanları barədə məlumat verin və onları axtarın."
+          },
+          "community": {
+            "title": "İcma təşəbbüsü",
+            "description": "Küçə heyvanları üçün daha təhlükəsiz mühit yaradan minlərlə könüllüyə qoşulun."
+          },
+          "verifiedShelters": {
+            "title": "Təsdiqlənmiş sığınacaqlar",
+            "description": "Platformamızdakı hər sığınacaq və xilasetmə mərkəzi yoxlanılıb və təsdiqlənib."
+          },
+          "updates": {
+            "title": "Real vaxt yenilikləri",
+            "description": "Bölgənizdə təcili köməyə ehtiyacı olan heyvanlar barədə dərhal bildiriş alın."
+          }
+        }
+      }
+    }
+  },
+  "map": {
+    "sharedComponents": {
+      "landing": {
+        "badge": "İnteraktiv xəritə",
+        "title": "Yaxınlıqdakı heyvanlara yardım məkanlarını tapın",
+        "description": "Xəritədə yaralı heyvan və itmiş-tapılmış heyvan hesabatlarını, sığınacaq və yemləmə məntəqələrini araşdırın.",
+        "viewDetails": "{shelter} haqqında ətraflı bax",
+        "closeDetails": "Ətraflı məlumatı bağla",
+        "getDirections": "Marşrutu göstər",
+        "loading": "Məkanlar yüklənir…",
+        "loadError": "Xəritə məkanlarını yükləmək mümkün olmadı.",
+        "tryAgain": "Yenidən cəhd edin",
+        "empty": "Hələ xəritədə məkan yoxdur."
+      }
+    },
+    "title": "Heyvanlara yardım xəritəsi",
+    "subtitle": "Ətrafınızdakı hesabat və heyvanlara yardım məkanlarını araşdırın.",
+    "area": "Bakı ərazisi",
+    "viewDetails": "Ətraflı bax",
+    "close": "Məlumatı bağla",
+    "animalsSheltered": "hazırda sığınan heyvan",
+    "directions": "Yol göstərişi",
+    "selectPin": "Bir nöqtə seçin",
+    "selectHint": "Sığınacaq məlumatını görmək üçün xəritə nöqtəsinə klikləyin.",
+    "allLocations": "Bütün məkanlar",
+    "animals": "heyvan",
+    "shelter": "Sığınacaq",
+    "feeding": "Yemləmə məntəqəsi",
+    "colony": "Koloniya",
+    "allLocationsCount": "{count, plural, one {# məkan} other {# məkan}}",
+    "animalsCount": "{count, plural, one {# heyvan} other {# heyvan}}",
+    "status": {
+      "pending": "Baxış gözləyir",
+      "approved": "Təsdiqlənib"
+    },
+    "loadError": "Məkanları yükləmək mümkün olmadı",
+    "tryAgain": "Yenidən cəhd edin",
+    "emptyTitle": "Hələ məkan yoxdur",
+    "emptyText": "Xəritə nöqtəsi olan məkanlar burada görünəcək.",
+    "listUnavailable": "Məkan siyahısı əlçatan deyil.",
+    "filters": {
+      "label": "Xəritə məkanlarını süz",
+      "all": "Hamısı"
+    },
+    "types": {
+      "injured": "Yaralı heyvan",
+      "lost": "İtmiş",
+      "found": "Tapılmış",
+      "shelter": "Sığınacaq"
+    },
+    "legend": {
+      "title": "Xəritə işarələri"
+    },
+    "nearMe": "Yaxınımda",
+    "radius": "Radius",
+    "meters": "{count} m",
+    "kilometers": "{count} km",
+    "nearbyCount": "Yaxınlıqdakı nəticələr ({count})",
+    "distanceAway": "{distance} məsafədə",
+    "pendingReview": "Yoxlama gözləyir",
+    "unknownPet": "Naməlum heyvan",
+    "nearbyError": "Yaxınlıqdakı məkanları yükləmək mümkün olmadı.",
+    "geolocationUnavailable": "Bu brauzerdə məkan xidmətləri əlçatan deyil.",
+    "geolocationDenied": "Məkan icazəsi verilmədi. Tam xəritədən istifadə edə bilərsiniz.",
+    "emptyFiltered": "Bu filtrə uyğun məkan yoxdur.",
+    "openGoogleMaps": "Google Xəritədə aç"
+  },
+  "locationPicker": {
+    "label": "Xəritədə məkan (istəyə bağlı)",
+    "useMyLocation": "Məkanımı istifadə et",
+    "optionalHint": "Dəqiq məkan əlavə etmək üçün xəritəyə klikləyin və ya nişanı dartın.",
+    "coordinates": "Seçilən: {latitude}, {longitude}",
+    "geolocationUnavailable": "Bu brauzerdə məkan xidmətləri əlçatan deyil.",
+    "geolocationDenied": "Məkan icazəsi verilmədi. Xəritədə nöqtə seçə bilərsiniz."
+  },
+  "shelter": {
+    "sharedComponents": {
+      "map": {
+        "pawsHearts": {
+          "name": "Pəncələr və Ürəklər Sığınacağı",
+          "type": "Sığınacaq",
+          "address": "Şəhər mərkəzi, Bakı",
+          "hours": "Açıqdır: 09:00–18:00"
+        },
+        "feedingStation": {
+          "name": "İcma yemləmə məntəqəsi",
+          "type": "Yemləmə məntəqəsi",
+          "address": "İçərişəhər, Bakı",
+          "hours": "Gecə-gündüz açıqdır"
+        },
+        "safeHaven": {
+          "name": "Təhlükəsiz Sığınacaq Xilasetmə Mərkəzi",
+          "type": "Xilasetmə mərkəzi",
+          "address": "Şimal rayonu, Bakı",
+          "hours": "Açıqdır: 08:00–20:00"
+        },
+        "strayFriends": {
+          "name": "Sahibsiz Dostlar Klinikası",
+          "type": "Baytarlıq klinikası",
+          "address": "Qərb rayonu, Bakı",
+          "hours": "Açıqdır: 10:00–17:00"
+        }
+      }
+    },
+    "title": "Sığınacaq məntəqəsi əlavə et",
+    "subtitle": "İcma üçün yeni sığınacaq və ya yemləmə məntəqəsi qeyd edin.",
+    "details": "Sığınacaq məlumatları",
+    "detailsText": "Digərlərinin tapması və dəstək verməsi üçün məkan məlumatı təqdim edin.",
+    "name": "Sığınacaq adı",
+    "namePlaceholder": "məs., İcma heyvan sığınacağı",
+    "address": "Ünvan",
+    "addressPlaceholder": "məs., şəhər mərkəzi, Bakı",
+    "type": "Növ",
+    "typePlaceholder": "Məkan növünü seçin",
+    "phone": "Telefon nömrəsi",
+    "phonePlaceholder": "+994 (50) 000-00-00",
+    "hours": "İş saatları",
+    "hoursPlaceholder": "09:00–18:00",
+    "description": "Təsvir",
+    "descriptionPlaceholder": "Bu sığınacaq, xidmət etdiyi heyvanlar və insanların necə kömək edə biləcəyi haqqında məlumat verin...",
+    "photo": "Şəkil",
+    "upload": "Şəkil yükləyin",
+    "fileHint": "PNG, JPG — maksimum 5 MB",
+    "choose": "Fayl seçin",
+    "submit": "Sığınacaq məkanı əlavə et",
+    "tips": "Məsləhətlər",
+    "tip1": "Asan tanımaq üçün sığınacaq girişinin aydın şəklini əlavə edin.",
+    "tip2": "Könüllülərin kömək edə biləcəyini və necə qoşula biləcəyini qeyd edin.",
+    "tip3": "Xəritədə dəqiq yerləşdirmək üçün mümkün qədər konkret ünvan verin.",
+    "tip4": "Sığınacağın hazırda ehtiyac duyduğu ləvazimatları və ya ianələri sadalayın.",
+    "typeOptions": {
+      "shelter": "Sığınacaq",
+      "feeding": "Yemləmə məntəqəsi",
+      "colony": "Koloniya"
+    },
+    "sentForReview": "Baxışa göndərildi",
+    "submitError": "Məkanı göndərmək mümkün olmadı",
+    "submitting": "Göndərilir...",
+    "status": {
+      "pending": "Baxış gözləyir",
+      "approved": "Təsdiqlənib"
+    },
+    "notFound": "Məkan tapılmadı.",
+    "tryAgain": "Yenidən cəhd edin",
+    "backToPosts": "Paylaşımlarıma qayıt",
+    "delete": "Sil",
+    "confirmDelete": "Silməni təsdiqlə",
+    "cancel": "Ləğv et"
+  },
+  "donate": {
+    "sharedComponents": {
+      "landing": {
+        "badge": "Dəyişiklik et",
+        "title": "Təcili qayğıya ehtiyacı olan heyvanlara kömək edin",
+        "description": "Hər ianə birbaşa yaralı küçə heyvanlarının müalicəsinə, yeməyinə və sığınacağına yönəlir.",
+        "animalImageAlt": "Qayğıya ehtiyacı olan küçə heyvanı: {name}",
+        "urgent": "Təcili",
+        "animals": {
+          "caseOne": {
+            "name": "Yaralı pişik",
+            "description": "Bu pişik pəncəsi zədələnmiş halda tapılıb və yenidən yeriyə bilməsi üçün əməliyyata ehtiyacı var. Ona ikinci şans verin."
+          },
+          "caseTwo": {
+            "name": "Xilas edilmiş it balası",
+            "description": "Balaca it hərəkətli yoldan xilas edilib. Sağalmaq üçün peyvəndlərə və təhlükəsiz yerə ehtiyacı var."
+          },
+          "caseThree": {
+            "name": "Sağalan heyvan",
+            "description": "Tərk edilmiş heyvan qidalanma çatışmazlığından əziyyət çəkir. Ona davamlı tibbi qayğı və düzgün qidalanma lazımdır."
+          }
+        },
+        "ofGoal": "{goal} hədəfdən",
+        "donorProgress": "{donors, plural, one {# ianəçi} few {# ianəçi} many {# ianəçi} other {# ianəçi}} · {percentage}% toplandı",
+        "donateNow": "İndi ianə et"
+      }
+    }
+  },
+  "lostFound": {
+    "sharedComponents": {
+      "landing": {
+        "badge": "İtmiş və tapılmış heyvanlar",
+        "title": "Ev heyvanlarını ailələrinə qovuşdurun",
+        "description": "Bölgənizdə itmiş və tapılmış heyvanlar barədə son elanlara baxın. Məlumatı paylaşaraq onların evə qayıtmasına kömək edin.",
+        "petImageAlt": "{status} heyvan: {name}, cinsi: {breed}",
+        "status": {
+          "lost": "İtib",
+          "found": "Tapılıb"
+        },
+        "pets": {
+          "lostDog": {
+            "name": "İtmiş it",
+            "description": "Boyunluğunda nişan olan mehriban it itib. Məlumatınız varsa, elanı bildirən şəxslə əlaqə saxlayın.",
+            "location": "Şəhər mərkəzi"
+          },
+          "foundCat": {
+            "name": "Tapılmış pişik",
+            "description": "Sakit pişik küçədə tapılıb və sahibi axtarılanadək təhlükəsiz yerdə saxlanılır.",
+            "location": "Şimal rayonu"
+          },
+          "lostPuppy": {
+            "name": "İtmiş bala",
+            "description": "Balaca, ürkək it balası itib. Evə qayıtmasına kömək etmək üçün elanı paylaşın.",
+            "location": "Qərb rayonu"
+          }
+        },
+        "breeds": {
+          "goldenRetriever": "Qızılı retriver",
+          "siameseCat": "Siam pişiyi",
+          "beagleMix": "Beql qarışığı"
+        },
+        "contactOwner": "Sahibi ilə əlaqə saxla"
+      },
+      "reportPet": {
+        "title": "Ev heyvanı barədə məlumat verin",
+        "chooseType": "Ev heyvanınızı itirdiyinizi, yoxsa tapdığınızı seçin.",
+        "lostOption": "Ev heyvanımı itirmişəm",
+        "lostDescription": "İtmiş heyvan barədə məlumat verin ki, icma onu tapmağa kömək etsin.",
+        "foundOption": "Ev heyvanı tapmışam",
+        "foundDescription": "Tapılmış heyvan barədə məlumat verin ki, onu sahibi ilə qovuşduraq.",
+        "cancel": "Ləğv et",
+        "reportLostTitle": "İtmiş heyvan barədə məlumat",
+        "reportFoundTitle": "Tapılmış heyvan barədə məlumat",
+        "reportLostDescription": "İcmanın ev heyvanınızı tapmasına kömək etmək üçün məlumatları daxil edin.",
+        "reportFoundDescription": "Bu heyvanı sahibi ilə qovuşdurmağa kömək etmək üçün məlumatları daxil edin.",
+        "petName": "Heyvanın adı",
+        "nameIfKnown": "Adı (məlumdursa)",
+        "lostNamePlaceholder": "məs. Ev heyvanım",
+        "foundNamePlaceholder": "məs. Naməlum",
+        "petNamePlaceholder": "Məlumdursa, adını yazın",
+        "species": "Növ",
+        "selectSpecies": "Növ seçin",
+        "speciesOptions": {
+          "dog": "İt",
+          "cat": "Pişik",
+          "bird": "Quş",
+          "other": "Digər"
+        },
+        "breed": "Cins",
+        "breedPlaceholder": "məs. qızılı retriver",
+        "lastSeen": "Son görüldüyü yer",
+        "whereFound": "Tapıldığı yer",
+        "locationPlaceholder": "məs. Nizami küçəsi",
+        "description": "Təsvir",
+        "lostDetailsPlaceholder": "Heyvanınızın görünüşünü, boyunluğunu və fərqləndirici əlamətlərini təsvir edin...",
+        "foundDetailsPlaceholder": "Heyvanın vəziyyətini, boyunluğunu və davranışını təsvir edin...",
+        "contactNumber": "Əlaqə nömrəsi",
+        "phonePlaceholder": "+994 (50) 123-45-67",
+        "photo": "Foto",
+        "upload": "Yükləmək üçün klikləyin və ya faylı bura sürükləyin",
+        "fileLimit": "JPG, PNG və ya WEBP. Maksimum 5 MB.",
+        "reward": "Mükafat (AZN)",
+        "rewardPlaceholder": "məs. 100",
+        "uploadError": "Şəkli yükləmək mümkün olmadı",
+        "submitError": "Elanı göndərmək mümkün olmadı",
+        "back": "Geri",
+        "submitLost": "İtmiş heyvan barədə məlumatı göndər",
+        "submitFound": "Tapılmış heyvan barədə məlumatı göndər"
+      }
+    },
+    "title": "İtmiş və tapılmış",
+    "subtitle": "İtmiş ev heyvanlarını ailələrinə birləşdirməyə kömək edin.",
+    "report": "Heyvan bildir",
+    "all": "Hamısı",
+    "lost": "İtmiş",
+    "found": "Tapılmış",
+    "contact": "Sahibi ilə əlaqə",
+    "photoOf": "{name} şəkli",
+    "unknownName": "Naməlum heyvan",
+    "unknownSpecies": "Növ göstərilməyib",
+    "notFound": "Heyvan tapılmadı.",
+    "back": "İtmiş və tapılmış bölməsinə qayıt",
+    "tryAgain": "Yenidən cəhd edin",
+    "loadError": "Elanları yükləmək mümkün olmadı",
+    "emptyTitle": "Aktiv elan yoxdur",
+    "emptyText": "Hazırda bu filtrə uyğun elan yoxdur.",
+    "reward": "Mükafat",
+    "details": "Məlumat",
+    "petInfo": "Heyvan məlumatı",
+    "speciesBreed": "Növ / Cins",
+    "color": "Rəng",
+    "age": "Yaş",
+    "lastSeen": "Son görülmə",
+    "foundOn": "Tapılma tarixi",
+    "contactTitle": "Əlaqə",
+    "lostHint": "Bu heyvanı görmüsünüzsə, xahiş edirik əlaqə saxlayın",
+    "foundHint": "Bu sizin heyvanınızdırsa, xahiş edirik tapanı ilə əlaqə saxlayın",
+    "call": "Zəng et",
+    "reunited": "Sahibinə qovuşdu",
+    "markReunited": "Sahibinə qovuşdu kimi qeyd et",
+    "delete": "Sil",
+    "confirmDelete": "Silməni təsdiqlə",
+    "cancel": "Ləğv et",
+    "actionError": "Elanı yeniləmək mümkün olmadı",
+    "share": "Paylaş",
+    "reportedBy": "Bildirən",
+    "species": "Növ"
+  },
+  "cta": {
+    "sharedComponents": {
+      "landing": {
+        "title": "Dəyişiklik etməyə hazırsınız?",
+        "description": "Küçə heyvanları üçün daha yaxşı dünya quran minlərlə qayğıkeş insana qoşulun. Bu gün başlayın.",
+        "getStarted": "Pulsuz başlayın",
+        "browseCampaigns": "Kampaniyalara baxın"
+      }
+    }
+  },
+  "footer": {
+    "sharedComponents": {
+      "landing": {
+        "description": "İanələr, sığınacaqlar və qayğı vasitəsilə insanlara küçə heyvanlarını dəstəkləməyə kömək edən icma platforması.",
+        "platform": "Platforma",
+        "shelterMap": "Sığınacaq xəritəsi",
+        "donate": "İanə et",
+        "lostFound": "İtmiş və tapılmış heyvanlar",
+        "dashboard": "İdarə paneli",
+        "company": "Şirkət",
+        "about": "Haqqımızda",
+        "blog": "Bloq",
+        "careers": "Karyera",
+        "contact": "Əlaqə",
+        "legal": "Hüquqi məlumat",
+        "privacy": "Məxfilik siyasəti",
+        "terms": "İstifadə şərtləri",
+        "cookies": "Kukilər siyasəti",
+        "copyright": "© 2026 StreetCare. Bütün hüquqlar qorunur.",
+        "madeWithCare": "Hər yerdəki heyvanlara qayğı ilə hazırlanıb."
+      }
+    }
+  },
+  "auth": {
+    "sharedComponents": {
+      "shell": {
+        "heroImageAlt": "Xilas edilmiş küçə balasını tutan könüllü",
+        "heroTitle": "Hər küçə heyvanı qayğıya layiqdir.",
+        "heroDescription": "Yaralı heyvanlar barədə məlumat verin, itmiş heyvanları ailələrinə qovuşdurun və yaxınlıqdakı sığınacaqları tapın."
+      }
+    },
+    "login": {
+      "title": "Yenidən xoş gəlmisiniz",
+      "subtitle": "Bölgənizdə heyvanlara kömək etməyə davam etmək üçün daxil olun.",
+      "noAccount": "Hesabınız yoxdur?",
+      "signUp": "Qeydiyyatdan keçin",
+      "email": "E-poçt",
+      "password": "Şifrə",
+      "emailPlaceholder": "siz@epoct.com",
+      "loading": "Daxil olunur...",
+      "submit": "Daxil ol"
+    },
+    "register": {
+      "title": "Hesabınızı yaradın",
+      "subtitle": "Fərq yaradan könüllülərə və heyvansevərlərə qoşulun.",
+      "hasAccount": "Artıq hesabınız var?",
+      "signIn": "Daxil olun",
+      "firstName": "Ad",
+      "lastName": "Soyad",
+      "email": "E-poçt",
+      "emailPlaceholder": "ad@example.com",
+      "password": "Şifrə",
+      "confirmPassword": "Şifrəni təsdiqləyin",
+      "passwordPlaceholder": "Ən azı 8 simvol",
+      "lengthError": "Şifrə ən azı 8 simvoldan ibarət olmalıdır",
+      "mismatchError": "Şifrələr uyğun gəlmir",
+      "loading": "Hesab yaradılır...",
+      "submit": "Hesab yarat",
+      "firstNamePlaceholder": "Aysel",
+      "lastNamePlaceholder": "Əliyeva"
+    }
+  },
+  "dashboard": {
+    "sharedComponents": {
+      "header": {
+        "toggleSidebar": "Yan paneli aç və ya bağla",
+        "welcomeBack": "Yenidən xoş gəldiniz",
+        "notifications": "Bildirişlər",
+        "profilePhoto": "Profil şəkli"
+      }
+    },
+    "title": "İdarə paneli",
+    "subtitle": "İcmanızdan son bildirişlər və sorğular.",
+    "createPost": "Paylaşım yarat",
+    "recentPosts": "Son paylaşımlar",
+    "noPosts": "Hələ paylaşım yoxdur",
+    "noPostsText": "Kömək sorğusu və ya bildirişi paylaşın — o, icma üçün burada görünəcək.",
+    "createFirst": "İlk paylaşımı yaradın",
+    "quick": {
+      "injured": "Xəsarətli heyvan bildir",
+      "lostFound": "İtmiş və tapılmış",
+      "map": "Sığınacaq xəritəsi",
+      "addShelter": "Sığınacaq məntəqəsi əlavə et"
+    },
+    "active": "Aktiv",
+    "of": " / ",
+    "statusActive": "Aktiv",
+    "statusCompleted": "Tamamlandı",
+    "raised": " toplandı",
+    "fundingGoal": "ianə məqsədi"
+  },
+  "sidebar": {
+    "sharedComponents": {
+      "dashboard": {
+        "closeSidebar": "Yan paneli bağla",
+        "profilePhoto": "Profil şəkli",
+        "signOut": "Hesabdan çıx",
+        "navigation": {
+          "dashboard": "İdarə paneli",
+          "map": "Xəritə",
+          "addShelterSpot": "Sığınacaq məntəqəsi əlavə et",
+          "injuredAnimals": "Yaralı heyvanlar",
+          "lostFound": "İtmiş və tapılmış heyvanlar",
+          "myPosts": "Elanlarım"
+        }
+      }
+    },
+    "dashboard": "İdarə paneli",
+    "myPosts": "Paylaşımlarım",
+    "addShelterSpot": "Sığınacaq məntəqəsi əlavə et",
+    "injuredAnimals": "Xəsarətli heyvanlar",
+    "lostFound": "İtmiş və tapılmış",
+    "shelterMap": "Sığınacaq xəritəsi",
+    "settings": "Tənzimləmələr",
+    "logout": "Çıxış"
+  },
+  "settings": {
+    "sharedComponents": {
+      "dashboardSidebar": {
+        "label": "Tənzimləmələr"
+      }
+    },
+    "title": "Tənzimləmələr",
+    "subtitle": "Hesabınızı və üstünlüklərinizi idarə edin.",
+    "profile": "Profil",
+    "profileText": "Şəxsi məlumatlarınızı yeniləyin.",
+    "photoAlt": "Profil şəkli",
+    "changePhoto": "Şəkli dəyiş",
+    "photoHint": "JPG, PNG və ya WEBP. Maksimum 5 MB.",
+    "firstName": "Ad",
+    "lastName": "Soyad",
+    "phone": "Telefon",
+    "email": "E-poçt",
+    "emailHint": "E-poçtu hələ dəyişmək mümkün deyil.",
+    "bio": "Haqqında",
+    "save": "Dəyişiklikləri saxla",
+    "uploading": "Yüklənir...",
+    "notifications": "Bildirişlər",
+    "notificationsText": "Hansı yenilikləri alacağınızı seçin.",
+    "donationUpdates": "İanə yenilikləri",
+    "donationUpdatesText": "Kampaniyalarınıza kimsə ianə etdikdə bildiriş alın",
+    "newShelters": "Yeni sığınacaq məntəqələri",
+    "newSheltersText": "Yaxınlığınızda yeni sığınacaq əlavə olunanda xəbərdar olun",
+    "lostFound": "İtmiş və tapılmış bildirişləri",
+    "lostFoundText": "Bölgənizdə itmiş heyvanlarla bağlı bildiriş alın",
+    "community": "İcma yenilikləri",
+    "communityText": "Platformanın yenilikləri ilə aylıq bülten",
+    "toggle": "{label} bildirişini dəyiş",
+    "danger": "Təhlükəli zona",
+    "dangerText": "Hesabınız üçün geri qaytarıla bilməyən əməliyyatlar.",
+    "deleteConfirm": "Bu, profilinizi və bütün paylaşım və bildirşlərinizi siləcək. Geri qaytarmaq mümkün deyil.",
+    "deleteAccount": "Hesabı sil",
+    "permanentDelete": "Bəli, hesabımı birdəfəlik sil",
+    "cancel": "Ləğv et",
+    "loadError": "Profili yükləmək mümkün olmadı",
+    "saveError": "Profili saxlamaq mümkün olmadı",
+    "uploadError": "Şəkli yükləmək mümkün olmadı",
+    "photoSaveError": "Profil şəklini saxlamaq mümkün olmadı",
+    "deleteError": "Hesabı silmək mümkün olmadı",
+    "saved": "Profil saxlandı"
+  },
+  "injured": {
+    "sharedComponents": {
+      "reportAnimal": {
+        "title": "Yaralı heyvan barədə məlumat verin",
+        "description": "Köməyə ehtiyacı olan heyvan barədə icmaya məlumat verin.",
+        "animalName": "Heyvanın adı",
+        "animalNamePlaceholder": "məs. naməlum",
+        "species": "Növ",
+        "selectSpecies": "Növ seçin",
+        "speciesOptions": {
+          "cat": "Pişik",
+          "dog": "İt",
+          "bird": "Quş",
+          "rabbit": "Dovşan",
+          "other": "Digər"
+        },
+        "condition": "Vəziyyəti / zədəsi",
+        "conditionPlaceholder": "Heyvanın vəziyyətini və zədəsini təsvir edin (məs. sınıq ayaq, qidalanma çatışmazlığı, göz infeksiyası...)",
+        "location": "Məkan",
+        "locationPlaceholder": "məs. Nizami küçəsi",
+        "urgencyLevel": "Təcili yardım səviyyəsi",
+        "selectUrgency": "Təcili yardım səviyyəsini seçin",
+        "urgency": {
+          "low": "Aşağı",
+          "moderate": "Orta",
+          "urgent": "Təcili",
+          "critical": "Çox təcili"
+        },
+        "fundingGoal": "Maliyyə hədəfi (AZN)",
+        "amountPlaceholder": "məs. 2500",
+        "contactNumber": "Əlaqə nömrəsi",
+        "phonePlaceholder": "məs. +994 (50) 123-45-67",
+        "photo": "Foto",
+        "upload": "Yükləmək üçün klikləyin və ya faylı bura sürükləyin",
+        "fileLimit": "JPG, PNG və ya WEBP. Maksimum 5 MB.",
+        "uploadError": "Şəkli yükləmək mümkün olmadı",
+        "submitError": "Məlumatı göndərmək mümkün olmadı",
+        "cancel": "Ləğv et",
+        "submit": "Məlumatı göndər"
+      }
+    },
+    "title": "Xəsarətli heyvanlar",
+    "subtitle": "Tibbi yardım və icma dəstəyi tələb edən heyvanlar.",
+    "report": "Heyvan bildir",
+    "reported": "Bildirilən",
+    "donate": "İndi ianə et",
+    "of": " / ",
+    "funded": "maliyyələşdirilib",
+    "urgent": "Təcili",
+    "moderate": "Orta",
+    "low": "Zəif",
+    "notFound": "Heyvan tapılmadı.",
+    "back": "Xəsarətli heyvanlara qayıt",
+    "about": "Bu hadisə haqqında",
+    "contactInfo": "Əlaqə məlumatları",
+    "progress": "İanə tərəqqisi",
+    "peopleDonated": "şəxs ianə edib",
+    "photoOf": "{name} heyvanının şəkli",
+    "photoOfUnnamed": "Köməyə ehtiyacı olan heyvanın şəkli",
+    "reportedBy": "Bildirən",
+    "tryAgain": "Yenidən cəhd edin",
+    "loadError": "Yaralı heyvan elanlarını yükləmək mümkün olmadı",
+    "emptyTitle": "Hazırda köməyə ehtiyacı olan heyvan yoxdur",
+    "emptyText": "Yeni aktiv elanlar burada görünəcək.",
+    "unnamedAnimal": "Köməyə ehtiyacı olan heyvan",
+    "call": "Zəng et",
+    "fundingProgress": "İanə toplanması",
+    "noFundingGoal": "Maliyyə hədəfi müəyyən edilməyib.",
+    "markResolved": "Həll edilib kimi işarələ",
+    "delete": "Sil",
+    "confirmDelete": "Silməni təsdiqlə",
+    "cancel": "Ləğv et",
+    "actionError": "Əməliyyatı yerinə yetirmək mümkün olmadı",
+    "urgency": {
+      "low": "Aşağı",
+      "moderate": "Orta",
+      "urgent": "Təcili",
+      "critical": "Çox təcili"
+    },
+    "status": {
+      "active": "Aktiv",
+      "resolved": "Həll edilib",
+      "closed": "Bağlanıb"
+    },
+    "share": "Paylaş",
+    "peopleCount": "{count, plural, one {# şəxs ianə edib} other {# şəxs ianə edib}}",
+    "fundedPercent": "{percent}% maliyyələşdirilib"
+  },
+  "posts": {
+    "sharedComponents": {
+      "addPost": {
+        "title": "Yeni elan yarat",
+        "chooseType": "Yaratmaq istədiyiniz elan növünü seçin.",
+        "types": {
+          "donation": {
+            "label": "İanə kampaniyası",
+            "description": "Köməyə ehtiyacı olan heyvan üçün vəsait toplayın"
+          },
+          "shelter": {
+            "label": "Sığınacaq / yemləmə məntəqəsi",
+            "description": "Xəritədə yeni məkan qeydiyyatdan keçirin"
+          },
+          "injured": {
+            "label": "Yaralı heyvan barədə məlumat",
+            "description": "Köməyə ehtiyacı olan heyvan barədə icmaya məlumat verin"
+          }
+        },
+        "cancel": "Ləğv et",
+        "continue": "Davam et",
+        "newDonation": "Yeni ianə kampaniyası",
+        "newShelter": "Yeni sığınacaq məkanı",
+        "reportInjured": "Yaralı heyvan barədə məlumat verin",
+        "formDescription": "Elanı dərc etmək üçün aşağıdakı məlumatları doldurun.",
+        "titleLabel": "Başlıq",
+        "titlePlaceholderDonation": "məs. Heyvanın müalicəsinə kömək edin",
+        "titlePlaceholderShelter": "məs. İcma yemləmə məntəqəsi",
+        "titlePlaceholderInjured": "məs. Yaralı heyvan",
+        "descriptionLabel": "Təsvir",
+        "descriptionPlaceholder": "Vəziyyəti, hansı köməyin lazım olduğunu və digər vacib məlumatları təsvir edin...",
+        "locationLabel": "Məkan",
+        "locationPlaceholder": "məs. Nizami küçəsi",
+        "fundingGoal": "Maliyyə hədəfi (AZN)",
+        "amountPlaceholder": "məs. 2500",
+        "urgencyLevel": "Təcili yardım səviyyəsi",
+        "selectUrgency": "Təcili yardım səviyyəsini seçin",
+        "urgency": {
+          "low": "Aşağı — diqqət tələb olunur",
+          "medium": "Orta — tezliklə kömək lazımdır",
+          "high": "Yüksək — təcili qayğı lazımdır",
+          "critical": "Çox təcili — fövqəladə hal"
+        },
+        "photo": "Foto",
+        "upload": "Yükləmək üçün klikləyin və ya faylı bura sürükləyin",
+        "fileLimit": "JPG, PNG və ya WEBP. Maksimum 5 MB.",
+        "category": "Kampaniyanın kateqoriyası",
+        "selectCategory": "Kateqoriya seçin",
+        "categories": {
+          "medical": "Tibbi yardım",
+          "food": "Qida",
+          "supplies": "Ləvazimatlar",
+          "other": "Digər"
+        },
+        "shelterType": "Məkanın növü",
+        "shelterTypes": {
+          "shelter": "Sığınacaq",
+          "feeding": "Yemləmə məntəqəsi",
+          "colony": "Koloniya"
+        },
+        "address": "Ünvan",
+        "phone": "Telefon",
+        "phonePlaceholder": "Telefon nömrəsini daxil edin",
+        "hours": "İş saatları",
+        "hoursPlaceholder": "məs. 09:00–18:00",
+        "uploadError": "Şəkli yükləmək mümkün olmadı",
+        "submitError": "Elanı yaratmaq mümkün olmadı",
+        "sentForReview": "Baxışa göndərildi",
+        "reviewDescription": "Məkan təsdiq gözləyir və baxışdan sonra görünəcək.",
+        "created": "Kampaniya yaradıldı",
+        "done": "Hazırdır",
+        "back": "Geri",
+        "publish": "Elanı dərc et"
+      }
+    },
+    "title": "Paylaşımlarım",
+    "subtitle": "Bütün sığınacaq və ianə kampaniyalarınızı idarə edin.",
+    "new": "Yeni paylaşım",
+    "allPosts": "Bütün paylaşımlar",
+    "allPostsText": "Sığınacaq və ianə kampaniyalarınız bir yerdə.",
+    "views": "baxış",
+    "donors": "ianəçi",
+    "active": "Aktiv",
+    "completed": "Tamamlanıb",
+    "more": "Digər seçimlər",
+    "notFound": "Paylaşım tapılmadı.",
+    "back": "Paylaşımlarıma qayıt",
+    "donationCampaign": "İanə kampaniyası",
+    "types": {
+      "campaign": "Kampaniya",
+      "injured": "Yaralı heyvan",
+      "lostFound": "İtmiş və tapılmış",
+      "shelter": "Sığınacaq"
+    },
+    "status": {
+      "active": "Aktiv",
+      "completed": "Tamamlanıb",
+      "closed": "Bağlanıb",
+      "resolved": "Həll edilib",
+      "pending": "Baxış gözləyir",
+      "approved": "Təsdiqlənib",
+      "lost": "İtmiş",
+      "found": "Tapılmış"
+    },
+    "shelterLocation": "Sığınacaq məkanı",
+    "edit": "Paylaşımı redaktə et",
+    "save": "Dəyişiklikləri saxla",
+    "cancel": "Ləğv et",
+    "delete": "Sil",
+    "confirmDelete": "Silməni təsdiqlə",
+    "changeStatus": "Statusu dəyiş",
+    "titleLabel": "Başlıq",
+    "fundingGoal": "Maliyyə hədəfi (AZN)",
+    "saved": "Dəyişikliklər saxlanıldı",
+    "saveError": "Dəyişiklikləri saxlamaq mümkün olmadı",
+    "tryAgain": "Yenidən cəhd edin",
+    "loadError": "Paylaşımları yükləmək mümkün olmadı",
+    "emptyTitle": "Hələ heç nə yaratmamısınız",
+    "emptyText": "Kampaniyalarınız, elanlarınız və məkanlarınız burada görünəcək.",
+    "unnamedAnimal": "Yaralı heyvan elanı",
+    "unknownName": "Naməlum heyvan",
+    "share": "Paylaş",
+    "description": "Təsvir",
+    "statistics": "Statistika",
+    "viewsLabel": "Baxışlar",
+    "donorsLabel": "İanəçilər",
+    "funded": "maliyyələşdirilib",
+    "of": " / ",
+    "allPostsCount": "{count, plural, one {# paylaşım} other {# paylaşım}}",
+    "viewsCount": "{count, plural, one {# baxış} other {# baxış}}",
+    "donorsCount": "{count, plural, one {# ianəçi} other {# ianəçi}}",
+    "fundedPercent": "{percent}% maliyyələşdirilib"
+  }
+}

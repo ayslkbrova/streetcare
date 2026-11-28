@@ -1,15 +1,19 @@
-import { ShelterType } from 'src/shared/enums/shelter.type.enum';
-import { ShelterStatus } from 'src/shared/enums/shelter.status.enum';
+import { ShelterType } from '../../shared/enums/shelter.type.enum';
+import { ShelterStatus } from '../../shared/enums/shelter.status.enum';
+import { ContentLanguage } from '../../shared/enums/content-language.enum';
 
 export class ShelterResponseDto {
   id: number;
   title: string;
   address: string;
-  location?: string;
+  language: ContentLanguage;
+  location: string | null;
+  latitude: number | null;
+  longitude: number | null;
   type: ShelterType;
-  phone?: string;
-  workingHours?: string;
-  description?: string;
+  phone: string | null;
+  workingHours: string | null;
+  description: string | null;
   status: ShelterStatus;
   userId: number;
   userName: string;

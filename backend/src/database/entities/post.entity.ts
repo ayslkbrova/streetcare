@@ -3,21 +3,18 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { UserEntity } from './user.entity';
-import { PostStatus } from 'src/shared/enums/post.status.enum';
+import { PostStatus } from '../../shared/enums/post.status.enum';
+import { PostCategory } from '../../shared/enums/post-category.enum';
+import { ContentLanguage } from '../../shared/enums/content-language.enum';
+import { decimalTransformer } from '../transformers';
 
-
-
-
-const decimalTransformer = {
-  to: (value: number) => value,
-  from: (value: string) => parseFloat(value),
-};
 
 @Entity('posts')
 export class PostEntity extends BaseEntity {
@@ -37,8 +34,21 @@ export class PostEntity extends BaseEntity {
   @Column({ type: 'text' })
   description: string;
 
-  @Column({ length: 255, nullable: true })
-  location: string;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  location: string | null;
+
+  @Index({ spatial: true })
+  @Column({ type: 'geography', spatialFeatureType: 'Point', srid: 4326, nullable: true })
+  location_point: { type: 'Point'; coordinates: [number, number] } | null;
+
+  @Column({ type: 'enum', enum: PostCategory, enumName: 'posts_category_enum', nullable: true })
+  category: PostCategory | null;
+
+  @Column({ type: 'enum', enum: ContentLanguage, enumName: 'posts_language_enum', default: ContentLanguage.AZ })
+  language: ContentLanguage;
+
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  image_url: string | null;
 
   @Column({
     type: 'decimal',
@@ -47,7 +57,7 @@ export class PostEntity extends BaseEntity {
     nullable: true,
     transformer: decimalTransformer,
   })
-  funding_goal: number;
+  funding_goal: number | null;
 
   @Column({
     type: 'decimal',
@@ -65,9 +75,9 @@ export class PostEntity extends BaseEntity {
   })
   status: PostStatus;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: 'timestamptz' })
   created_at: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: 'timestamptz' })
   updated_at: Date;
 }

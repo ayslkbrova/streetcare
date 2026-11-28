@@ -4,7 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 
-describe('AppController (e2e)', () => {
+describe('StreetCare API (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
@@ -16,10 +16,17 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
-  it('/ (GET)', () => {
+  it('GET /categories returns animal and post categories', () => {
     return request(app.getHttpServer())
-      .get('/')
+      .get('/categories')
       .expect(200)
-      .expect('Hello World!');
+      .expect((res) => {
+        expect(res.body).toHaveProperty('animals');
+        expect(res.body).toHaveProperty('posts');
+      });
+  });
+
+  it('POST /posts without a token is rejected', () => {
+    return request(app.getHttpServer()).post('/posts').send({}).expect(401);
   });
 });

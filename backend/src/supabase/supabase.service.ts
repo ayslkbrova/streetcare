@@ -1,17 +1,25 @@
-import { Injectable } from "@nestjs/common";
-import { createClient } from "@supabase/supabase-js";
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
+/**
+ * Server-side Supabase client. Uses the SECRET (service_role) key,
+ * so it must only ever live in the backend — never send it to the frontend.
+ */
 @Injectable()
 export class SupabaseService {
-   private supabase;
-    constructor() {
-        this.supabase=createClient(
-            process.env.SUPABASE_URL!,
-            process.env.SUPABASE_KEY!
-        );
+  private readonly client: SupabaseClient;
+
+  constructor(config: ConfigService) {
+    const url = config.get<string>('SUPABASE_URL');
+    const key = config.get<string>('SUPABASE_SERVICE_ROLE_KEY');
+    if (!url || !key) {
+      throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in .env');
     }
-     getClient() {
-    return this.supabase;
+    this.client = createClient(url, key, { auth: { persistSession: false } });
   }
 
+  getClient(): SupabaseClient {
+    return this.client;
+  }
 }

@@ -1,8 +1,10 @@
-import Link from "next/link"
+import { useTranslations } from "next-intl"
+import { Link } from "@/i18n/navigation"
 import { Button } from "@/components/ui/button"
 import { ArrowRight } from "lucide-react"
 
 export function CTASection() {
+  const t = useTranslations("cta.sharedComponents.landing")
   return (
     <section className="py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-6">
@@ -13,10 +15,10 @@ export function CTASection() {
 
           <div className="relative z-10 flex flex-col items-center gap-6">
             <h2 className="text-3xl font-bold tracking-tight text-primary-foreground font-serif md:text-4xl lg:text-5xl text-balance">
-              Ready to make a difference?
+              {t("title")}
             </h2>
             <p className="max-w-lg text-lg text-primary-foreground/80 leading-relaxed">
-              Join thousands of compassionate people building a better world for street animals. Start your journey today.
+              {t("description")}
             </p>
             <div className="flex flex-col gap-4 sm:flex-row">
               <Button
@@ -26,7 +28,7 @@ export function CTASection() {
                 className="rounded-full text-base px-8 h-12"
               >
                 <Link href="/register">
-                  Get Started Free
+                  {t("getStarted")}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
@@ -37,7 +39,7 @@ export function CTASection() {
                 className="rounded-full text-base px-8 h-12 border-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground bg-transparent"
               >
                 <Link href="#donate">
-                  Browse Campaigns
+                  {t("browseCampaigns")}
                 </Link>
               </Button>
             </div>

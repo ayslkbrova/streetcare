@@ -1,9 +1,12 @@
 "use client"
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { useTranslations } from "next-intl"
+import { Link, usePathname, useRouter } from "@/i18n/navigation"
+import { authService } from "@/lib/api/auth"
+import { useCurrentUser } from "@/hooks/use-current-user"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   Heart,
   LayoutDashboard,
@@ -19,13 +22,13 @@ import {
 } from "lucide-react"
 
 const navItems = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Map", href: "/dashboard/map", icon: MapPin },
-  { label: "Add Shelter Spot", href: "/dashboard/add-shelter", icon: PlusCircle },
-  { label: "Injured Animals", href: "/dashboard/injured", icon: AlertTriangle },
-  { label: "Lost & Found", href: "/dashboard/lost-found", icon: Search },
-  { label: "My Posts", href: "/dashboard/my-posts", icon: FileText },
-  { label: "Settings", href: "/dashboard/settings", icon: Settings },
+  { key: "dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { key: "map", href: "/dashboard/map", icon: MapPin },
+  { key: "addShelterSpot", href: "/dashboard/add-shelter", icon: PlusCircle },
+  { key: "injuredAnimals", href: "/dashboard/injured", icon: AlertTriangle },
+  { key: "lostFound", href: "/dashboard/lost-found", icon: Search },
+  { key: "myPosts", href: "/dashboard/my-posts", icon: FileText },
+  { key: "settings", href: "/dashboard/settings", icon: Settings },
 ]
 
 export function DashboardSidebar({
@@ -36,6 +39,15 @@ export function DashboardSidebar({
   onClose: () => void
 }) {
   const pathname = usePathname()
+  const router = useRouter()
+  const t = useTranslations("sidebar.sharedComponents.dashboard")
+  const settingsT = useTranslations("settings.sharedComponents.dashboardSidebar")
+  const { user, fullName, initials, avatar } = useCurrentUser()
+
+  const handleSignOut = async () => {
+    await authService.logout()
+    router.push("/login")
+  }
 
   return (
     <>
@@ -67,7 +79,7 @@ export function DashboardSidebar({
           <button
             className="flex items-center justify-center rounded-md p-1 text-muted-foreground hover:text-foreground lg:hidden"
             onClick={onClose}
-            aria-label="Close sidebar"
+            aria-label={t("closeSidebar")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -95,7 +107,9 @@ export function DashboardSidebar({
                   )}
                 >
                   <item.icon className="h-[18px] w-[18px] shrink-0" />
-                  {item.label}
+                  {item.key === "settings"
+                    ? settingsT("label")
+                    : t(`navigation.${item.key}`)}
                 </Link>
               )
             })}
@@ -105,24 +119,27 @@ export function DashboardSidebar({
         {/* Footer */}
         <div className="border-t border-border p-3">
           <div className="flex items-center gap-3 rounded-lg px-3 py-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10">
-              <PawPrint className="h-4 w-4 text-primary" />
-            </div>
+            <Avatar className="h-9 w-9 shrink-0">
+              {avatar && <AvatarImage src={avatar} alt={t("profilePhoto")} />}
+              <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                {user ? initials : <PawPrint className="h-4 w-4" />}
+              </AvatarFallback>
+            </Avatar>
             <div className="flex-1 overflow-hidden">
-              <p className="truncate text-sm font-medium text-foreground">Jane Doe</p>
-              <p className="truncate text-xs text-muted-foreground">jane@streetcare.org</p>
+              <p className="truncate text-sm font-medium text-foreground">{fullName}</p>
+              {user?.email && (
+                <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+              )}
             </div>
           </div>
           <Button
             variant="ghost"
             size="sm"
             className="mt-1 w-full justify-start gap-3 px-3 text-muted-foreground hover:text-foreground"
-            asChild
+            onClick={handleSignOut}
           >
-            <Link href="/">
-              <LogOut className="h-[18px] w-[18px]" />
-              Sign Out
-            </Link>
+            <LogOut className="h-[18px] w-[18px]" />
+            {t("signOut")}
           </Button>
         </div>
       </aside>

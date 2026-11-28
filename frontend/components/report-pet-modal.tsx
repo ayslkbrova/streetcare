@@ -1,13 +1,15 @@
 "use client"
 
-import { useState } from "react"
+import { type FormEvent, useRef, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
+import { ImagePlus, Loader2, Search, Eye } from "lucide-react"
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -20,21 +22,113 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Search, Eye, ImagePlus } from "lucide-react"
+import { animalsService } from "@/lib/api/animals"
+import { uploadImage } from "@/lib/api/uploads"
+import { translateApiError } from "@/lib/translate-api-error"
+import { ContentLanguageSelect } from "@/components/content-language-select"
+import { toContentLanguage, type ContentLanguage } from "@/lib/content-language"
+import { type Species } from "@/lib/api/animals"
+import { LocationPicker } from "@/components/map/location-picker"
+import type { MapCoordinates } from "@/components/map/map-types"
+import { ImageFilePreview } from "@/components/image-file-preview"
 
 export function ReportPetModal({
   open,
   onOpenChange,
+  onSubmitted,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onSubmitted?: () => void
 }) {
+  const t = useTranslations("lostFound.sharedComponents.reportPet")
+  const enums = useTranslations("enums")
+  const te = useTranslations("errors")
+  const locale = useLocale()
   const [reportType, setReportType] = useState<"lost" | "found" | null>(null)
+  const [species, setSpecies] = useState<Species | "">("")
+  const [language, setLanguage] = useState<ContentLanguage>(() => toContentLanguage(locale))
+  const [petName, setPetName] = useState("")
+  const [breed, setBreed] = useState("")
+  const [location, setLocation] = useState("")
+  const [point, setPoint] = useState<MapCoordinates | null>(null)
+  const [description, setDescription] = useState("")
+  const [contactPhone, setContactPhone] = useState("")
+  const [reward, setReward] = useState("")
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState("")
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  function resetForm() {
+    setReportType(null)
+    setSpecies("")
+    setLanguage(toContentLanguage(locale))
+    setPetName("")
+    setBreed("")
+    setLocation("")
+    setPoint(null)
+    setDescription("")
+    setContactPhone("")
+    setReward("")
+    setImageFile(null)
+    setError("")
+  }
 
   function handleClose(value: boolean) {
     onOpenChange(value)
-    if (!value) {
-      setTimeout(() => setReportType(null), 200)
+    if (!value) setTimeout(resetForm, 200)
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!reportType || submitting) return
+
+    setSubmitting(true)
+    setError("")
+
+    try {
+      let imageUrl: string | undefined
+      if (imageFile) {
+        const upload = await uploadImage(imageFile)
+        if (!upload.url) {
+          setError(t("uploadError"))
+          return
+        }
+        imageUrl = upload.url
+      }
+
+      const response = await animalsService.createLostFoundAnimal({
+        status: reportType,
+        ...(petName.trim() ? { petName: petName.trim() } : {}),
+        ...(species ? { species } : {}),
+        language,
+        ...(breed.trim() ? { breed: breed.trim() } : {}),
+        location: location.trim(),
+        ...(point ? { latitude: point.latitude, longitude: point.longitude } : {}),
+        description: description.trim(),
+        ...(contactPhone.trim() ? { contactPhone: contactPhone.trim() } : {}),
+        ...(reportType === "lost" && reward.trim()
+          ? { reward: Number(reward) }
+          : {}),
+        ...(imageUrl ? { imageUrl } : {}),
+      })
+
+      if (response.error || !response.data) {
+        setError(response.error ? translateApiError(response.error, te) : t("submitError"))
+        return
+      }
+
+      onSubmitted?.()
+      handleClose(false)
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? translateApiError(submitError.message, te)
+          : t("submitError"),
+      )
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -43,186 +137,203 @@ export function ReportPetModal({
       <DialogContent className="sm:max-w-[540px]">
         {!reportType ? (
           <>
-            <DialogHeader>
-              <DialogTitle className="font-serif text-xl">
-                Report a Pet
-              </DialogTitle>
-              <DialogDescription>
-                Choose whether you lost a pet or found one.
-              </DialogDescription>
+            <DialogHeader className="shrink-0">
+              <DialogTitle className="font-serif text-xl">{t("title")}</DialogTitle>
+              <DialogDescription>{t("chooseType")}</DialogDescription>
             </DialogHeader>
-
-            <div className="flex flex-col gap-3 py-2">
-              <button
-                type="button"
-                onClick={() => setReportType("lost")}
-                className="flex items-start gap-4 rounded-xl border border-border p-4 text-left transition-all hover:border-destructive/40 hover:bg-destructive/5"
-              >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-destructive/10">
-                  <Search className="h-5 w-5 text-destructive" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground">
-                    I Lost My Pet
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Report a missing pet so the community can help find them.
-                  </p>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setReportType("found")}
-                className="flex items-start gap-4 rounded-xl border border-border p-4 text-left transition-all hover:border-primary/40 hover:bg-primary/5"
-              >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                  <Eye className="h-5 w-5 text-primary" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground">
-                    I Found a Pet
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Report a found pet to help reunite them with their owner.
-                  </p>
-                </div>
-              </button>
+            <div className="min-h-0 flex-1 overflow-y-auto py-2">
+              <div className="flex flex-col gap-3">
+              {(["lost", "found"] as const).map((type) => {
+                const Icon = type === "lost" ? Search : Eye
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => setReportType(type)}
+                    className="flex items-start gap-4 rounded-xl border border-border p-4 text-left transition-all hover:border-primary/40 hover:bg-primary/5"
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                      <Icon className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground">
+                        {t(type === "lost" ? "lostOption" : "foundOption")}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {t(type === "lost" ? "lostDescription" : "foundDescription")}
+                      </p>
+                    </div>
+                  </button>
+                )
+              })}
+              </div>
             </div>
-
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => handleClose(false)}
-                className="rounded-full"
-              >
-                Cancel
+            <DialogFooter className="shrink-0">
+              <Button variant="outline" onClick={() => handleClose(false)} className="rounded-full">
+                {t("cancel")}
               </Button>
             </DialogFooter>
           </>
         ) : (
-          <>
-            <DialogHeader>
+          <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <DialogHeader className="shrink-0">
               <DialogTitle className="font-serif text-xl">
-                {reportType === "lost"
-                  ? "Report Lost Pet"
-                  : "Report Found Pet"}
+                {t(reportType === "lost" ? "reportLostTitle" : "reportFoundTitle")}
               </DialogTitle>
               <DialogDescription>
-                {reportType === "lost"
-                  ? "Provide details so the community can help find your pet."
-                  : "Provide details to help reunite this pet with their owner."}
+                {t(reportType === "lost" ? "reportLostDescription" : "reportFoundDescription")}
               </DialogDescription>
             </DialogHeader>
 
-            <div className="flex flex-col gap-4 py-2">
+            <div className="min-h-0 flex-1 overflow-y-auto py-4 pr-1">
+              <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="pet-name">
-                  {reportType === "lost" ? "Pet Name" : "Name (if known)"}
+                  {t(reportType === "lost" ? "petName" : "nameIfKnown")}
                 </Label>
                 <Input
                   id="pet-name"
-                  placeholder={
-                    reportType === "lost"
-                      ? "e.g. Buddy"
-                      : "e.g. Unknown / Whiskers"
-                  }
+                  value={petName}
+                  onChange={(event) => setPetName(event.target.value)}
+                  placeholder={t("petNamePlaceholder")}
                 />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
-                  <Label>Species</Label>
-                  <Select>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select species" />
+                  <Label htmlFor="pet-species">{t("species")}</Label>
+                  <Select value={species} onValueChange={(value) => {
+                    if (["dog", "cat", "bird", "other"].includes(value)) setSpecies(value as Species)
+                  }}>
+                    <SelectTrigger id="pet-species" className="w-full">
+                      <SelectValue placeholder={t("selectSpecies")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="dog">Dog</SelectItem>
-                      <SelectItem value="cat">Cat</SelectItem>
-                      <SelectItem value="bird">Bird</SelectItem>
-                      <SelectItem value="rabbit">Rabbit</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
+                      {(["dog", "cat", "bird", "other"] as const).map((value) => (
+                        <SelectItem key={value} value={value}>
+                          {enums(`species.${value}`)}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
-
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="pet-breed">Breed</Label>
+                  <Label htmlFor="pet-breed">{t("breed")}</Label>
                   <Input
                     id="pet-breed"
-                    placeholder="e.g. Golden Retriever"
+                    value={breed}
+                    onChange={(event) => setBreed(event.target.value)}
+                    placeholder={t("breedPlaceholder")}
                   />
                 </div>
               </div>
 
+              <LocationPicker value={point} onChange={setPoint} />
+
               <div className="flex flex-col gap-2">
                 <Label htmlFor="pet-location">
-                  {reportType === "lost"
-                    ? "Last Seen Location"
-                    : "Where Found"}
+                  {t(reportType === "lost" ? "lastSeen" : "whereFound")}
                 </Label>
                 <Input
                   id="pet-location"
-                  placeholder="e.g. Central Park, near Bethesda Fountain"
+                  required
+                  value={location}
+                  onChange={(event) => setLocation(event.target.value)}
+                  placeholder={t("locationPlaceholder")}
                 />
               </div>
 
               <div className="flex flex-col gap-2">
-                <Label htmlFor="pet-description">Description</Label>
+                <Label htmlFor="pet-description">{t("description")}</Label>
                 <Textarea
                   id="pet-description"
-                  placeholder={
-                    reportType === "lost"
-                      ? "Describe your pet's appearance, collar, distinguishing marks..."
-                      : "Describe the pet's condition, collar, behavior..."
-                  }
+                  required
+                  minLength={5}
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  placeholder={t(reportType === "lost" ? "lostDetailsPlaceholder" : "foundDetailsPlaceholder")}
                   className="min-h-20"
                 />
               </div>
 
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="pet-contact">Contact Number</Label>
-                <Input
-                  id="pet-contact"
-                  type="tel"
-                  placeholder="+1 (555) 123-4567"
-                />
+              <ContentLanguageSelect id="pet-language" value={language} onValueChange={setLanguage} />
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="pet-contact">{t("contactNumber")}</Label>
+                  <Input
+                    id="pet-contact"
+                    type="tel"
+                    value={contactPhone}
+                    onChange={(event) => setContactPhone(event.target.value)}
+                    placeholder={t("phonePlaceholder")}
+                  />
+                </div>
+                {reportType === "lost" && (
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="pet-reward">{t("reward")}</Label>
+                    <Input
+                      id="pet-reward"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={reward}
+                      onChange={(event) => setReward(event.target.value)}
+                      placeholder={t("rewardPlaceholder")}
+                    />
+                  </div>
+                )}
               </div>
 
-              {/* Image upload area */}
               <div className="flex flex-col gap-2">
-                <Label>Photo</Label>
-                <div className="flex h-28 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-border transition-colors hover:border-primary/40 hover:bg-primary/5">
-                  <div className="flex flex-col items-center gap-1.5 text-muted-foreground">
-                    <ImagePlus className="h-6 w-6" />
-                    <span className="text-xs font-medium">
-                      Click to upload or drag and drop
-                    </span>
-                    <span className="text-[11px]">PNG, JPG up to 5MB</span>
-                  </div>
-                </div>
+                <Label>{t("photo")}</Label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  onChange={(event) => setImageFile(event.target.files?.[0] ?? null)}
+                />
+                {imageFile ? (
+                  <ImageFilePreview
+                    file={imageFile}
+                    onRemove={() => {
+                      setImageFile(null)
+                      if (fileInputRef.current) fileInputRef.current.value = ""
+                    }}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex h-24 items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5"
+                  >
+                    <ImagePlus className="h-5 w-5" />
+                    {t("upload")}
+                  </button>
+                )}
+                <span className="text-[11px] text-muted-foreground">{t("fileLimit")}</span>
+              </div>
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
               </div>
             </div>
 
-            <DialogFooter>
+            <DialogFooter className="shrink-0">
               <Button
+                type="button"
                 variant="outline"
                 onClick={() => setReportType(null)}
                 className="rounded-full"
+                disabled={submitting}
               >
-                Back
+                {t("back")}
               </Button>
-              <Button
-                onClick={() => handleClose(false)}
-                className="rounded-full"
-              >
-                {reportType === "lost"
-                  ? "Submit Lost Report"
-                  : "Submit Found Report"}
+              <Button type="submit" className="rounded-full" disabled={submitting}>
+                {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {t(reportType === "lost" ? "submitLost" : "submitFound")}
               </Button>
             </DialogFooter>
-          </>
+          </form>
         )}
       </DialogContent>
     </Dialog>

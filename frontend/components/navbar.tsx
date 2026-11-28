@@ -1,12 +1,15 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
+import { useTranslations } from "next-intl"
+import { Link } from "@/i18n/navigation"
 import { Button } from "@/components/ui/button"
 import { Heart, Menu, X } from "lucide-react"
+import { LanguageSwitcher } from "@/components/language-switcher"
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const t = useTranslations("nav.sharedComponents.navbar")
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
@@ -22,26 +25,27 @@ export function Navbar() {
 
         <div className="hidden items-center gap-8 md:flex">
           <Link href="#map" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-            Map
+            {t("map")}
           </Link>
           <Link href="#donate" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-            Donate
+            {t("donate")}
           </Link>
           <Link href="#lost-found" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-            Lost & Found
+            {t("lostFound")}
           </Link>
           <Link href="/login" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-            Log in
+            {t("login")}
           </Link>
           <Button asChild size="lg" className="rounded-full">
-            <Link href="/register">Get Started</Link>
+            <Link href="/register">{t("getStarted")}</Link>
           </Button>
+          <LanguageSwitcher />
         </div>
 
         <button
           className="flex items-center justify-center md:hidden"
           onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-label={mobileOpen ? t("closeMenu") : t("openMenu")}
         >
           {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
@@ -51,20 +55,21 @@ export function Navbar() {
         <div className="border-t border-border bg-background px-6 py-4 md:hidden">
           <div className="flex flex-col gap-4">
             <Link href="#map" className="text-sm font-medium text-muted-foreground" onClick={() => setMobileOpen(false)}>
-              Map
+              {t("map")}
             </Link>
             <Link href="#donate" className="text-sm font-medium text-muted-foreground" onClick={() => setMobileOpen(false)}>
-              Donate
+              {t("donate")}
             </Link>
             <Link href="#lost-found" className="text-sm font-medium text-muted-foreground" onClick={() => setMobileOpen(false)}>
-              Lost & Found
+              {t("lostFound")}
             </Link>
             <Link href="/login" className="text-sm font-medium text-muted-foreground" onClick={() => setMobileOpen(false)}>
-              Log in
+              {t("login")}
             </Link>
             <Button asChild className="rounded-full">
-              <Link href="/register">Get Started</Link>
+              <Link href="/register">{t("getStarted")}</Link>
             </Button>
+            <LanguageSwitcher />
           </div>
         </div>
       )}
