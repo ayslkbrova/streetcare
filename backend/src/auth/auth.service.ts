@@ -1,103 +1,74 @@
-import { Injectable, BadRequestException, UnauthorizedException } from '@nestjs/common';
-import { getRepository } from 'typeorm';
+import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { DataSource } from 'typeorm';
+import * as bcrypt from 'bcrypt';
 import { UserEntity } from '../database/entities/user.entity';
 import { ProfileEntity } from '../database/entities/profile.entity';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { AuthResponseDto } from './dto/auth-response.dto';
-import * as bcrypt from 'bcrypt';
-import * as jwt from '@nestjs/jwt';
+import { JwtPayload } from './jwt-payload';
 
 @Injectable()
 export class AuthService {
-  constructor() {}
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly dataSource: DataSource,
+  ) {}
 
-  async register(registerDto: RegisterDto): Promise<AuthResponseDto> {
-    const { email, password, confirmPassword, firstName, lastName } = registerDto;
-
-    // Validate passwords match
-    if (password !== confirmPassword) {
+  async register(dto: RegisterDto): Promise<AuthResponseDto> {
+    if (dto.password !== dto.confirmPassword) {
       throw new BadRequestException('Passwords do not match');
     }
 
-    // Check if user already exists
-    const existingUser = await UserEntity.findOne({ where: { email } });
-    if (existingUser) {
-      throw new BadRequestException('Email already registered');
+    const exists = await UserEntity.exists({ where: { email: dto.email } });
+    if (exists) {
+      throw new ConflictException('Email already registered');
     }
 
-    // Create user
-    const user = new UserEntity();
-    user.email = email;
-    user.password = password; // Will be hashed by BeforeInsert hook
-    await user.save();
+    // Transaction: either both user and profile are created, or neither is
+    const { user, profile } = await this.dataSource.transaction(async (manager) => {
+      const user = manager.create(UserEntity, { email: dto.email, password: dto.password });
+      await manager.save(user); // password hashed in @BeforeInsert
 
-    // Create profile
-    const profile = new ProfileEntity();
-    profile.user_id = user.id;
-    profile.firstName = firstName || '';
-    profile.lastName = lastName || '';
-    await profile.save();
+      const profile = manager.create(ProfileEntity, {
+        user_id: user.id,
+        firstName: dto.firstName?.trim() ?? '',
+        lastName: dto.lastName?.trim() ?? '',
+      });
+      await manager.save(profile);
+      return { user, profile };
+    });
 
-    // Generate token
-    const token = this.generateToken(user.id, user.email);
-
-    return {
-      id: user.id,
-      email: user.email,
-      token,
-      profile: {
-        firstName: profile.firstName,
-        lastName: profile.lastName,
-      },
-    };
+    return this.buildResponse(user, profile);
   }
 
-  async login(loginDto: LoginDto): Promise<AuthResponseDto> {
-    const { email, password } = loginDto;
+  async login(dto: LoginDto): Promise<AuthResponseDto> {
+    // password has select:false, so ask for it explicitly
+    const user = await UserEntity.findOne({
+      where: { email: dto.email },
+      select: { id: true, email: true, password: true },
+    });
 
-    // Find user
-    const user = await UserEntity.findOne({ where: { email } });
-    if (!user) {
-      throw new UnauthorizedException('Invalid credentials');
+    // Same message for "no user" and "wrong password" — don't reveal which emails exist
+    if (!user || !(await bcrypt.compare(dto.password, user.password))) {
+      throw new UnauthorizedException('Invalid email or password');
     }
 
-    // Verify password
-    const isValidPassword = await bcrypt.compare(password, user.password);
-    if (!isValidPassword) {
-      throw new UnauthorizedException('Invalid credentials');
-    }
-
-    // Get profile
     const profile = await ProfileEntity.findOne({ where: { user_id: user.id } });
+    return this.buildResponse(user, profile);
+  }
 
-    // Generate token
-    const token = this.generateToken(user.id, user.email);
-
+  private async buildResponse(user: UserEntity, profile: ProfileEntity | null): Promise<AuthResponseDto> {
+    const payload: JwtPayload = { sub: user.id, email: user.email };
     return {
       id: user.id,
       email: user.email,
-      token,
+      token: await this.jwtService.signAsync(payload),
       profile: {
-        firstName: profile?.firstName || '',
-        lastName: profile?.lastName || '',
+        firstName: profile?.firstName ?? '',
+        lastName: profile?.lastName ?? '',
       },
     };
-  }
-
-  private generateToken(userId: number, email: string): string {
-    const payload = { userId, email };
-    // Note: In production, use @nestjs/jwt with proper configuration
-    // For now, create a simple JWT-like token
-    return Buffer.from(JSON.stringify(payload)).toString('base64');
-  }
-
-  async verifyToken(token: string): Promise<any> {
-    try {
-      const decoded = JSON.parse(Buffer.from(token, 'base64').toString('utf-8'));
-      return decoded;
-    } catch (error) {
-      throw new UnauthorizedException('Invalid token');
-    }
   }
 }

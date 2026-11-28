@@ -1,4 +1,6 @@
 import Image from "next/image"
+import { useTranslations } from "next-intl"
+import { useFormatMoney } from "@/lib/format-money"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -8,9 +10,8 @@ import { Heart } from "lucide-react"
 const animals = [
   {
     id: 1,
-    name: "Luna",
+    key: "caseOne",
     image: "/images/animal-1.jpg",
-    description: "Luna was found with an injured paw and needs surgery to walk again. Help us give her a second chance at life.",
     raised: 1840,
     goal: 2500,
     donors: 142,
@@ -18,9 +19,8 @@ const animals = [
   },
   {
     id: 2,
-    name: "Rocky",
+    key: "caseTwo",
     image: "/images/animal-2.jpg",
-    description: "Rocky is a young puppy rescued from a busy intersection. He needs vaccinations and a safe place to recover.",
     raised: 920,
     goal: 1500,
     donors: 67,
@@ -28,9 +28,8 @@ const animals = [
   },
   {
     id: 3,
-    name: "Misty",
+    key: "caseThree",
     image: "/images/animal-3.jpg",
-    description: "Misty was abandoned and is severely malnourished. She needs ongoing medical care and proper nutrition.",
     raised: 3200,
     goal: 4000,
     donors: 215,
@@ -39,18 +38,21 @@ const animals = [
 ]
 
 export function DonationSection() {
+  const t = useTranslations("donate.sharedComponents.landing")
+  const formatMoney = useFormatMoney()
+
   return (
     <section id="donate" className="bg-secondary/40 py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-6">
         <div className="mb-12 flex flex-col items-center text-center">
           <Badge variant="secondary" className="mb-4 rounded-full px-4 py-1.5 text-sm border border-border">
-            Make a Difference
+            {t("badge")}
           </Badge>
           <h2 className="text-3xl font-bold tracking-tight text-foreground font-serif md:text-4xl text-balance">
-            Help animals in need of urgent care
+            {t("title")}
           </h2>
           <p className="mt-4 max-w-2xl text-lg text-muted-foreground leading-relaxed">
-            Every donation goes directly toward medical treatment, food, and shelter for injured street animals.
+            {t("description")}
           </p>
         </div>
 
@@ -62,42 +64,42 @@ export function DonationSection() {
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <Image
                     src={animal.image}
-                    alt={`${animal.name} - a street animal in need of care`}
+                    alt={t("animalImageAlt", { name: t(`animals.${animal.key}.name`) })}
                     fill
                     className="object-cover transition-transform duration-300 hover:scale-105"
                   />
                   {animal.urgent && (
                     <Badge className="absolute left-3 top-3 rounded-full bg-destructive text-destructive-foreground border-0">
-                      Urgent
+                      {t("urgent")}
                     </Badge>
                   )}
                 </div>
                 <CardContent className="flex flex-col gap-4 p-6">
                   <div>
-                    <h3 className="text-lg font-semibold text-card-foreground">{animal.name}</h3>
+                    <h3 className="text-lg font-semibold text-card-foreground">{t(`animals.${animal.key}.name`)}</h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                      {animal.description}
+                      {t(`animals.${animal.key}.description`)}
                     </p>
                   </div>
 
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between text-sm">
                       <span className="font-semibold text-foreground">
-                        ${animal.raised.toLocaleString()}
+                        {formatMoney(animal.raised)}
                       </span>
                       <span className="text-muted-foreground">
-                        of ${animal.goal.toLocaleString()} goal
+                        {t("ofGoal", { goal: formatMoney(animal.goal) })}
                       </span>
                     </div>
                     <Progress value={percentage} className="h-2.5" />
                     <p className="text-xs text-muted-foreground">
-                      {animal.donors} donors &middot; {percentage}% funded
+                      {t("donorProgress", { donors: animal.donors, percentage })}
                     </p>
                   </div>
 
                   <Button className="mt-1 rounded-full">
                     <Heart className="mr-2 h-4 w-4" />
-                    Donate Now
+                    {t("donateNow")}
                   </Button>
                 </CardContent>
               </Card>

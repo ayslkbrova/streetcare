@@ -1,98 +1,107 @@
 import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Param,
   Body,
+  Controller,
+  Delete,
+  Get,
   HttpCode,
   HttpStatus,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+  UseGuards,
 } from '@nestjs/common';
 import { AnimalsService } from './animals.service';
 import { CreateInjuredAnimalDto } from './dto/create-injured-animal.dto';
+import { UpdateInjuredAnimalDto } from './dto/update-injured-animal.dto';
 import { CreateLostFoundDto } from './dto/create-lost-found.dto';
-import { AnimalResponseDto } from './dto/animal-response.dto';
+import { UpdateLostFoundDto } from './dto/update-lost-found.dto';
+import type { InjuredAnimalResponseDto, LostFoundResponseDto } from './dto/animal-response.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import type { JwtPayload } from '../auth/jwt-payload';
 
 @Controller('animals')
 export class AnimalsController {
-  constructor(private animalsService: AnimalsService) {}
+  constructor(private readonly animalsService: AnimalsService) {}
 
-  // INJURED ANIMALS
-  @Post('injured')
-  @HttpCode(HttpStatus.CREATED)
-  async createInjuredAnimal(
-    @Body() createDto: CreateInjuredAnimalDto & { userId: number },
-  ): Promise<AnimalResponseDto> {
-    const { userId, ...dto } = createDto;
-    return this.animalsService.createInjuredAnimal(userId, dto);
+  // ---------- INJURED ----------
+  @Get('injured')
+  findAllInjured(): Promise<InjuredAnimalResponseDto[]> {
+    return this.animalsService.findAllInjured();
   }
 
-  @Get('injured')
-  async getInjuredAnimals(): Promise<AnimalResponseDto[]> {
-    return this.animalsService.getInjuredAnimals();
+  @Get('injured/me')
+  @UseGuards(JwtAuthGuard)
+  findMyInjured(@CurrentUser() user: JwtPayload): Promise<InjuredAnimalResponseDto[]> {
+    return this.animalsService.findAllInjured(user.sub);
   }
 
   @Get('injured/:id')
-  async getInjuredAnimalById(@Param('id') animalId: string): Promise<AnimalResponseDto> {
-    return this.animalsService.getInjuredAnimalById(parseInt(animalId));
+  findInjured(@Param('id', ParseIntPipe) id: number): Promise<InjuredAnimalResponseDto> {
+    return this.animalsService.findInjured(id);
+  }
+
+  @Post('injured')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.CREATED)
+  createInjured(@CurrentUser() user: JwtPayload, @Body() dto: CreateInjuredAnimalDto): Promise<InjuredAnimalResponseDto> {
+    return this.animalsService.createInjured(user.sub, dto);
   }
 
   @Put('injured/:id')
-  @HttpCode(HttpStatus.OK)
-  async updateInjuredAnimal(
-    @Param('id') animalId: string,
-    @Body() updateDto: Partial<CreateInjuredAnimalDto> & { userId: number },
-  ): Promise<AnimalResponseDto> {
-    const { userId, ...dto } = updateDto;
-    return this.animalsService.updateInjuredAnimal(parseInt(animalId), userId, dto);
+  @UseGuards(JwtAuthGuard)
+  updateInjured(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: UpdateInjuredAnimalDto,
+  ): Promise<InjuredAnimalResponseDto> {
+    return this.animalsService.updateInjured(id, user.sub, dto);
   }
 
   @Delete('injured/:id')
-  @HttpCode(HttpStatus.OK)
-  async deleteInjuredAnimal(
-    @Param('id') animalId: string,
-    @Body() body: { userId: number },
-  ): Promise<{ message: string }> {
-    return this.animalsService.deleteInjuredAnimal(parseInt(animalId), body.userId);
+  @UseGuards(JwtAuthGuard)
+  removeInjured(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: JwtPayload): Promise<{ message: string }> {
+    return this.animalsService.removeInjured(id, user.sub);
   }
 
-  // LOST/FOUND ANIMALS
-  @Post('lost-found')
-  @HttpCode(HttpStatus.CREATED)
-  async createLostFoundAnimal(
-    @Body() createDto: CreateLostFoundDto & { userId: number },
-  ): Promise<AnimalResponseDto> {
-    const { userId, ...dto } = createDto;
-    return this.animalsService.createLostFoundAnimal(userId, dto);
-  }
-
+  // ---------- LOST / FOUND ----------
   @Get('lost-found')
-  async getLostFoundAnimals(): Promise<AnimalResponseDto[]> {
-    return this.animalsService.getLostFoundAnimals();
+  findAllLostFound(): Promise<LostFoundResponseDto[]> {
+    return this.animalsService.findAllLostFound();
+  }
+
+  @Get('lost-found/me')
+  @UseGuards(JwtAuthGuard)
+  findMyLostFound(@CurrentUser() user: JwtPayload): Promise<LostFoundResponseDto[]> {
+    return this.animalsService.findAllLostFound(user.sub);
   }
 
   @Get('lost-found/:id')
-  async getLostFoundAnimalById(@Param('id') animalId: string): Promise<AnimalResponseDto> {
-    return this.animalsService.getLostFoundAnimalById(parseInt(animalId));
+  findLostFound(@Param('id', ParseIntPipe) id: number): Promise<LostFoundResponseDto> {
+    return this.animalsService.findLostFound(id);
+  }
+
+  @Post('lost-found')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.CREATED)
+  createLostFound(@CurrentUser() user: JwtPayload, @Body() dto: CreateLostFoundDto): Promise<LostFoundResponseDto> {
+    return this.animalsService.createLostFound(user.sub, dto);
   }
 
   @Put('lost-found/:id')
-  @HttpCode(HttpStatus.OK)
-  async updateLostFoundAnimal(
-    @Param('id') animalId: string,
-    @Body() updateDto: Partial<CreateLostFoundDto> & { userId: number },
-  ): Promise<AnimalResponseDto> {
-    const { userId, ...dto } = updateDto;
-    return this.animalsService.updateLostFoundAnimal(parseInt(animalId), userId, dto);
+  @UseGuards(JwtAuthGuard)
+  updateLostFound(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: UpdateLostFoundDto,
+  ): Promise<LostFoundResponseDto> {
+    return this.animalsService.updateLostFound(id, user.sub, dto);
   }
 
   @Delete('lost-found/:id')
-  @HttpCode(HttpStatus.OK)
-  async deleteLostFoundAnimal(
-    @Param('id') animalId: string,
-    @Body() body: { userId: number },
-  ): Promise<{ message: string }> {
-    return this.animalsService.deleteLostFoundAnimal(parseInt(animalId), body.userId);
+  @UseGuards(JwtAuthGuard)
+  removeLostFound(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: JwtPayload): Promise<{ message: string }> {
+    return this.animalsService.removeLostFound(id, user.sub);
   }
 }

@@ -1,0 +1,843 @@
+{
+  "common": {
+    "metadataTitle": "StreetCare — Help Animals in Need",
+    "metadataDescription": "A community-powered platform helping injured, lost, and abandoned animals.",
+    "sharedComponents": {
+      "languageSwitcher": {
+        "selectLanguage": "Select language",
+        "currentLanguage": "current language"
+      }
+    },
+    "close": "Close",
+    "remove": "Remove"
+  },
+  "relativeTime": {
+    "justNow": "just now",
+    "minutes": "{n, plural, one {# minute ago} other {# minutes ago}}",
+    "hours": "{n, plural, one {# hour ago} other {# hours ago}}",
+    "days": "{n, plural, one {# day ago} other {# days ago}}",
+    "weeks": "{n, plural, one {# week ago} other {# weeks ago}}"
+  },
+  "contentLanguage": {
+    "writtenIn": "Written in",
+    "az": "In Azerbaijani",
+    "en": "In English",
+    "ru": "In Russian",
+    "options": {
+      "az": "Azerbaijani",
+      "en": "English",
+      "ru": "Russian"
+    }
+  },
+  "enums": {
+    "species": {
+      "dog": "Dog",
+      "cat": "Cat",
+      "bird": "Bird",
+      "other": "Other"
+    },
+    "category": {
+      "medical": "Medical care",
+      "food": "Food and supplies",
+      "shelter": "Shelter",
+      "sterilization": "Sterilization",
+      "other": "Other"
+    },
+    "urgency": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "urgent": "Urgent",
+      "critical": "Critical"
+    },
+    "status": {
+      "active": "Active",
+      "completed": "Completed",
+      "closed": "Closed",
+      "resolved": "Resolved",
+      "lost": "Lost",
+      "found": "Found",
+      "pending": "Pending review",
+      "approved": "Approved"
+    },
+    "shelterType": {
+      "shelter": "Shelter",
+      "feeding": "Feeding spot",
+      "colony": "Colony"
+    }
+  },
+  "errors": {
+    "invalidCredentials": "Invalid email or password.",
+    "emailAlreadyRegistered": "This email is already registered.",
+    "passwordsDoNotMatch": "Passwords do not match.",
+    "missingAccessToken": "Please sign in to access your account.",
+    "invalidOrExpiredToken": "Your session has expired. Please sign in again.",
+    "userNotFound": "User not found.",
+    "postNotFound": "Post not found.",
+    "injuredReportNotFound": "Injured animal report not found.",
+    "lostFoundReportNotFound": "Lost/found report not found.",
+    "shelterNotFound": "Shelter not found.",
+    "forbidden": "You are not allowed to perform this action.",
+    "sharedComponents": {
+      "auth": {
+        "formError": "Form error"
+      }
+    }
+  },
+  "nav": {
+    "sharedComponents": {
+      "navbar": {
+        "map": "Map",
+        "donate": "Donate",
+        "lostFound": "Lost & Found",
+        "login": "Log in",
+        "getStarted": "Get Started",
+        "openMenu": "Open navigation menu",
+        "closeMenu": "Close navigation menu"
+      }
+    }
+  },
+  "hero": {
+    "sharedComponents": {
+      "landing": {
+        "badge": "Backed by 200+ communities worldwide",
+        "titlePrefix": "Every street animal",
+        "titleAccent": "deserves care",
+        "description": "StreetCare connects compassionate people with street animals in need. Locate shelters, fund treatments, and reunite lost pets with their families.",
+        "supportNow": "Support Now",
+        "exploreMap": "Explore Map",
+        "animalsHelped": "Animals helped",
+        "activeShelters": "Active shelters",
+        "fundsRaised": "Funds raised",
+        "heroImageAlt": "Volunteer holding a rescued street puppy in warm sunlight",
+        "donations": "{count, plural, one {# donation} few {# donations} many {# donations} other {# donations}}",
+        "thisWeek": "this week alone",
+        "volunteers": "{count, plural, one {# volunteer} few {# volunteers} many {# volunteers} other {# volunteers}}",
+        "activeThisMonth": "active this month"
+      }
+    }
+  },
+  "features": {
+    "sharedComponents": {
+      "landing": {
+        "badge": "How It Works",
+        "title": "Everything you need to make a difference",
+        "description": "StreetCare provides the tools and community to ensure no street animal is left behind.",
+        "items": {
+          "shelterMap": {
+            "title": "Interactive Shelter Map",
+            "description": "Find nearby shelters and feeding stations with real-time data and directions."
+          },
+          "donations": {
+            "title": "Direct Donations",
+            "description": "100% of your donation goes to medical care, food, and shelter for animals in need."
+          },
+          "lostFound": {
+            "title": "Lost & Found Network",
+            "description": "Report and search for lost pets across a connected network of animal lovers."
+          },
+          "community": {
+            "title": "Community Driven",
+            "description": "Join thousands of volunteers creating a safer environment for street animals."
+          },
+          "verifiedShelters": {
+            "title": "Verified Shelters",
+            "description": "Every shelter and rescue center on our platform is vetted and verified."
+          },
+          "updates": {
+            "title": "Real-Time Updates",
+            "description": "Get instant notifications about animals in your area that need urgent help."
+          }
+        }
+      }
+    }
+  },
+  "map": {
+    "sharedComponents": {
+      "landing": {
+        "badge": "Interactive Map",
+        "title": "Find animal-care locations near you",
+        "description": "Explore recent injured-animal and lost-and-found reports, shelters, and feeding spots on the map.",
+        "viewDetails": "View details for {shelter}",
+        "closeDetails": "Close details",
+        "getDirections": "Get Directions",
+        "loading": "Loading locations…",
+        "loadError": "Could not load the map locations.",
+        "tryAgain": "Try again",
+        "empty": "No mapped locations yet."
+      }
+    },
+    "title": "Animal Care Map",
+    "subtitle": "Explore reports and animal-care locations around you.",
+    "area": "Baku Area",
+    "viewDetails": "View details",
+    "close": "Close details",
+    "animalsSheltered": "animals currently sheltered",
+    "directions": "Get Directions",
+    "selectPin": "Select a Pin",
+    "selectHint": "Click on a map pin to view shelter details.",
+    "allLocations": "All Locations",
+    "animals": "animals",
+    "shelter": "Shelter",
+    "feeding": "Feeding Spot",
+    "colony": "Colony",
+    "allLocationsCount": "{count, plural, one {# Location} other {# Locations}}",
+    "animalsCount": "{count, plural, one {# animal} other {# animals}}",
+    "status": {
+      "pending": "Pending review",
+      "approved": "Approved"
+    },
+    "loadError": "Could not load locations",
+    "tryAgain": "Try again",
+    "emptyTitle": "No locations yet",
+    "emptyText": "Locations with map points will appear here when available.",
+    "listUnavailable": "The location list is unavailable.",
+    "filters": {
+      "label": "Filter map locations",
+      "all": "All"
+    },
+    "types": {
+      "injured": "Injured animal",
+      "lost": "Lost",
+      "found": "Found",
+      "shelter": "Shelter"
+    },
+    "legend": {
+      "title": "Map legend"
+    },
+    "nearMe": "Near me",
+    "radius": "Radius",
+    "meters": "{count} m",
+    "kilometers": "{count} km",
+    "nearbyCount": "Nearby results ({count})",
+    "distanceAway": "{distance} away",
+    "pendingReview": "Pending review",
+    "unknownPet": "Unidentified animal",
+    "nearbyError": "Could not load nearby locations.",
+    "geolocationUnavailable": "Location services are unavailable in this browser.",
+    "geolocationDenied": "Location access was denied. The full map is still available.",
+    "emptyFiltered": "No locations match this filter.",
+    "openGoogleMaps": "Open in Google Maps"
+  },
+  "locationPicker": {
+    "label": "Optional map location",
+    "useMyLocation": "Use my location",
+    "optionalHint": "Click the map or drag the pin to add an exact location.",
+    "coordinates": "Selected: {latitude}, {longitude}",
+    "geolocationUnavailable": "Location services are unavailable in this browser.",
+    "geolocationDenied": "Location access was denied. You can still select a point on the map."
+  },
+  "shelter": {
+    "sharedComponents": {
+      "map": {
+        "pawsHearts": {
+          "name": "Paws & Hearts Shelter",
+          "type": "Shelter",
+          "address": "Central district, Baku",
+          "hours": "Open 9 AM - 6 PM"
+        },
+        "feedingStation": {
+          "name": "Community Feeding Station",
+          "type": "Feeding Spot",
+          "address": "Old City, Baku",
+          "hours": "Open 24 hours"
+        },
+        "safeHaven": {
+          "name": "Safe Haven Rescue",
+          "type": "Rescue Center",
+          "address": "North district, Baku",
+          "hours": "Open 8 AM - 8 PM"
+        },
+        "strayFriends": {
+          "name": "Stray Friends Clinic",
+          "type": "Vet Clinic",
+          "address": "West district, Baku",
+          "hours": "Open 10 AM - 5 PM"
+        }
+      }
+    },
+    "title": "Add Shelter Spot",
+    "subtitle": "Register a new shelter or feeding station for the community.",
+    "details": "Shelter Details",
+    "detailsText": "Provide information about the location so others can find and contribute.",
+    "name": "Shelter Name",
+    "namePlaceholder": "e.g., Community Animal Shelter",
+    "address": "Address",
+    "addressPlaceholder": "e.g., Central district, Baku",
+    "type": "Type",
+    "typePlaceholder": "Choose a location type",
+    "phone": "Phone Number",
+    "phonePlaceholder": "+1 (555) 000-0000",
+    "hours": "Operating Hours",
+    "hoursPlaceholder": "9 AM - 6 PM",
+    "description": "Description",
+    "descriptionPlaceholder": "Tell the community about this shelter, what animals it serves, and how people can help...",
+    "photo": "Photo",
+    "upload": "Upload an image",
+    "fileHint": "PNG, JPG up to 5MB",
+    "choose": "Choose File",
+    "submit": "Add Shelter Location",
+    "tips": "Tips",
+    "tip1": "Include a clear photo of the shelter entrance for easy identification.",
+    "tip2": "Mention if volunteers are welcome and how they can help.",
+    "tip3": "Provide the most specific address possible for accurate map placement.",
+    "tip4": "List what supplies or donations the shelter currently needs.",
+    "typeOptions": {
+      "shelter": "Shelter",
+      "feeding": "Feeding spot",
+      "colony": "Colony"
+    },
+    "sentForReview": "Sent for review",
+    "submitError": "Could not submit the location",
+    "submitting": "Submitting...",
+    "status": {
+      "pending": "Pending review",
+      "approved": "Approved"
+    },
+    "notFound": "Location not found.",
+    "tryAgain": "Try again",
+    "backToPosts": "Back to My Posts",
+    "delete": "Delete",
+    "confirmDelete": "Confirm delete",
+    "cancel": "Cancel"
+  },
+  "donate": {
+    "sharedComponents": {
+      "landing": {
+        "badge": "Make a Difference",
+        "title": "Help animals in need of urgent care",
+        "description": "Every donation goes directly toward medical treatment, food, and shelter for injured street animals.",
+        "animalImageAlt": "A street animal in need of care: {name}",
+        "urgent": "Urgent",
+        "animals": {
+          "caseOne": {
+            "name": "Injured cat",
+            "description": "This cat was found with an injured paw and needs surgery to walk again. Help provide a second chance."
+          },
+          "caseTwo": {
+            "name": "Rescued puppy",
+            "description": "A young puppy was rescued from a busy road. It needs vaccinations and a safe place to recover."
+          },
+          "caseThree": {
+            "name": "Animal in recovery",
+            "description": "An abandoned animal is severely malnourished and needs ongoing medical care and proper nutrition."
+          }
+        },
+        "ofGoal": "of {goal} goal",
+        "donorProgress": "{donors, plural, one {# donor} few {# donors} many {# donors} other {# donors}} · {percentage}% funded",
+        "donateNow": "Donate Now"
+      }
+    }
+  },
+  "lostFound": {
+    "sharedComponents": {
+      "landing": {
+        "badge": "Lost & Found",
+        "title": "Reunite pets with their families",
+        "description": "Browse recent lost and found reports in your area. Help bring pets home by spreading the word.",
+        "petImageAlt": "{status} pet - {name}, a {breed}",
+        "status": {
+          "lost": "Lost",
+          "found": "Found"
+        },
+        "pets": {
+          "lostDog": {
+            "name": "Lost dog",
+            "description": "A friendly dog wearing a collar with a tag. Please contact the reporter with any information.",
+            "location": "City center"
+          },
+          "foundCat": {
+            "name": "Found cat",
+            "description": "A calm cat was found outdoors and is being kept safe while its owner is sought.",
+            "location": "North district"
+          },
+          "lostPuppy": {
+            "name": "Lost puppy",
+            "description": "A small, timid puppy is missing. Please share the report to help it return home.",
+            "location": "West district"
+          }
+        },
+        "breeds": {
+          "goldenRetriever": "Golden Retriever",
+          "siameseCat": "Siamese Cat",
+          "beagleMix": "Beagle Mix"
+        },
+        "contactOwner": "Contact Owner"
+      },
+      "reportPet": {
+        "title": "Report a Pet",
+        "chooseType": "Choose whether you lost a pet or found one.",
+        "lostOption": "I Lost My Pet",
+        "lostDescription": "Report a missing pet so the community can help find them.",
+        "foundOption": "I Found a Pet",
+        "foundDescription": "Report a found pet to help reunite them with their owner.",
+        "cancel": "Cancel",
+        "reportLostTitle": "Report Lost Pet",
+        "reportFoundTitle": "Report Found Pet",
+        "reportLostDescription": "Provide details so the community can help find your pet.",
+        "reportFoundDescription": "Provide details to help reunite this pet with their owner.",
+        "petName": "Pet Name",
+        "nameIfKnown": "Name (if known)",
+        "lostNamePlaceholder": "e.g. My pet",
+        "foundNamePlaceholder": "e.g. Unknown",
+        "petNamePlaceholder": "Enter a name if known",
+        "species": "Species",
+        "selectSpecies": "Select species",
+        "speciesOptions": {
+          "dog": "Dog",
+          "cat": "Cat",
+          "bird": "Bird",
+          "other": "Other"
+        },
+        "breed": "Breed",
+        "breedPlaceholder": "e.g. Golden Retriever",
+        "lastSeen": "Last Seen Location",
+        "whereFound": "Where Found",
+        "locationPlaceholder": "e.g. Nizami Street",
+        "description": "Description",
+        "lostDetailsPlaceholder": "Describe your pet's appearance, collar, distinguishing marks...",
+        "foundDetailsPlaceholder": "Describe the pet's condition, collar, behavior...",
+        "contactNumber": "Contact Number",
+        "phonePlaceholder": "+1 (555) 123-4567",
+        "photo": "Photo",
+        "upload": "Click to upload or drag and drop",
+        "fileLimit": "JPG, PNG or WEBP. Maximum 5MB.",
+        "reward": "Reward (AZN)",
+        "rewardPlaceholder": "e.g. 100",
+        "uploadError": "Could not upload the photo",
+        "submitError": "Could not submit the report",
+        "back": "Back",
+        "submitLost": "Submit Lost Report",
+        "submitFound": "Submit Found Report"
+      }
+    },
+    "title": "Lost & Found",
+    "subtitle": "Help reunite lost pets with their families.",
+    "report": "Report Pet",
+    "all": "All",
+    "lost": "Lost",
+    "found": "Found",
+    "contact": "Contact Owner",
+    "photoOf": "Photo of {name}",
+    "unknownName": "Unknown animal",
+    "unknownSpecies": "Species not specified",
+    "notFound": "Pet not found.",
+    "back": "Back to Lost & Found",
+    "tryAgain": "Try again",
+    "loadError": "Could not load reports",
+    "emptyTitle": "No open reports",
+    "emptyText": "There are no reports matching this filter right now.",
+    "reward": "Reward",
+    "details": "Details",
+    "petInfo": "Pet Information",
+    "speciesBreed": "Species / Breed",
+    "color": "Color",
+    "age": "Age",
+    "lastSeen": "Last Seen",
+    "foundOn": "Found On",
+    "contactTitle": "Contact",
+    "lostHint": "If you've seen this pet, please reach out",
+    "foundHint": "If this is your pet, please contact the finder",
+    "call": "Call",
+    "reunited": "Reunited",
+    "markReunited": "Mark as reunited",
+    "delete": "Delete",
+    "confirmDelete": "Confirm delete",
+    "cancel": "Cancel",
+    "actionError": "Could not update the report",
+    "share": "Share",
+    "reportedBy": "Reported by",
+    "species": "Species"
+  },
+  "cta": {
+    "sharedComponents": {
+      "landing": {
+        "title": "Ready to make a difference?",
+        "description": "Join thousands of compassionate people building a better world for street animals. Start your journey today.",
+        "getStarted": "Get Started Free",
+        "browseCampaigns": "Browse Campaigns"
+      }
+    }
+  },
+  "footer": {
+    "sharedComponents": {
+      "landing": {
+        "description": "A community-based platform that helps people support street animals through donations, shelters, and care.",
+        "platform": "Platform",
+        "shelterMap": "Shelter Map",
+        "donate": "Donate",
+        "lostFound": "Lost & Found",
+        "dashboard": "Dashboard",
+        "company": "Company",
+        "about": "About Us",
+        "blog": "Blog",
+        "careers": "Careers",
+        "contact": "Contact",
+        "legal": "Legal",
+        "privacy": "Privacy Policy",
+        "terms": "Terms of Service",
+        "cookies": "Cookie Policy",
+        "copyright": "© 2026 StreetCare. All rights reserved.",
+        "madeWithCare": "Made with care for animals everywhere."
+      }
+    }
+  },
+  "auth": {
+    "sharedComponents": {
+      "shell": {
+        "heroImageAlt": "Volunteer holding a rescued street puppy",
+        "heroTitle": "Every street animal deserves care.",
+        "heroDescription": "Report injured animals, reunite lost pets and find shelters near you."
+      }
+    },
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to continue helping animals in your area.",
+      "noAccount": "Don't have an account?",
+      "signUp": "Sign up",
+      "email": "Email",
+      "password": "Password",
+      "emailPlaceholder": "your@email.com",
+      "loading": "Signing in...",
+      "submit": "Sign in"
+    },
+    "register": {
+      "title": "Create your account",
+      "subtitle": "Join volunteers and animal lovers making a difference.",
+      "hasAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "emailPlaceholder": "name@example.com",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "passwordPlaceholder": "At least 8 characters",
+      "lengthError": "Password must be at least 8 characters",
+      "mismatchError": "Passwords do not match",
+      "loading": "Creating account...",
+      "submit": "Create account",
+      "firstNamePlaceholder": "Aysel",
+      "lastNamePlaceholder": "Aliyeva"
+    }
+  },
+  "dashboard": {
+    "sharedComponents": {
+      "header": {
+        "toggleSidebar": "Toggle sidebar",
+        "welcomeBack": "Welcome back",
+        "notifications": "Notifications",
+        "profilePhoto": "Profile photo"
+      }
+    },
+    "title": "Dashboard",
+    "subtitle": "Recent reports and requests from your community.",
+    "createPost": "Create post",
+    "recentPosts": "Recent posts",
+    "noPosts": "No posts yet",
+    "noPostsText": "Share a help request or a report — it will show up here for the community.",
+    "createFirst": "Create the first post",
+    "quick": {
+      "injured": "Report injured animal",
+      "lostFound": "Lost & Found",
+      "map": "Shelter map",
+      "addShelter": "Add shelter spot"
+    },
+    "active": "Active",
+    "statusActive": "Active",
+    "statusCompleted": "Completed",
+    "raised": " raised",
+    "of": " of ",
+    "fundingGoal": "funding goal"
+  },
+  "sidebar": {
+    "sharedComponents": {
+      "dashboard": {
+        "closeSidebar": "Close sidebar",
+        "profilePhoto": "Profile photo",
+        "signOut": "Sign Out",
+        "navigation": {
+          "dashboard": "Dashboard",
+          "map": "Map",
+          "addShelterSpot": "Add Shelter Spot",
+          "injuredAnimals": "Injured Animals",
+          "lostFound": "Lost & Found",
+          "myPosts": "My Posts"
+        }
+      }
+    },
+    "dashboard": "Dashboard",
+    "myPosts": "My Posts",
+    "addShelterSpot": "Add Shelter Spot",
+    "injuredAnimals": "Injured Animals",
+    "lostFound": "Lost & Found",
+    "shelterMap": "Shelter Map",
+    "settings": "Settings",
+    "logout": "Log out"
+  },
+  "settings": {
+    "sharedComponents": {
+      "dashboardSidebar": {
+        "label": "Settings"
+      }
+    },
+    "title": "Settings",
+    "subtitle": "Manage your account and preferences.",
+    "profile": "Profile",
+    "profileText": "Update your personal information.",
+    "photoAlt": "Profile photo",
+    "changePhoto": "Change Photo",
+    "photoHint": "JPG, PNG or WEBP. Maximum 5MB.",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "phone": "Phone",
+    "email": "Email",
+    "emailHint": "Email can't be changed yet.",
+    "bio": "Bio",
+    "save": "Save Changes",
+    "uploading": "Uploading...",
+    "notifications": "Notifications",
+    "notificationsText": "Choose what updates you receive.",
+    "donationUpdates": "Donation updates",
+    "donationUpdatesText": "Get notified when someone donates to your campaigns",
+    "newShelters": "New shelter spots",
+    "newSheltersText": "Be alerted when new shelters are added near you",
+    "lostFound": "Lost & found alerts",
+    "lostFoundText": "Receive notifications for lost pets in your area",
+    "community": "Community updates",
+    "communityText": "Monthly newsletter with platform highlights",
+    "toggle": "Toggle {label}",
+    "danger": "Danger Zone",
+    "dangerText": "Irreversible actions for your account.",
+    "deleteConfirm": "This deletes your profile and all your posts and reports. It can't be undone.",
+    "deleteAccount": "Delete Account",
+    "permanentDelete": "Yes, permanently delete my account",
+    "cancel": "Cancel",
+    "loadError": "Could not load profile",
+    "saveError": "Could not save profile",
+    "uploadError": "Could not upload photo",
+    "photoSaveError": "Could not save profile photo",
+    "deleteError": "Could not delete account",
+    "saved": "Profile saved"
+  },
+  "injured": {
+    "sharedComponents": {
+      "reportAnimal": {
+        "title": "Report Injured Animal",
+        "description": "Alert the community about an animal that needs help.",
+        "animalName": "Animal Name",
+        "animalNamePlaceholder": "e.g. Unknown",
+        "species": "Species",
+        "selectSpecies": "Select species",
+        "speciesOptions": {
+          "cat": "Cat",
+          "dog": "Dog",
+          "bird": "Bird",
+          "rabbit": "Rabbit",
+          "other": "Other"
+        },
+        "condition": "Condition / Injury",
+        "conditionPlaceholder": "Describe the animal's condition and injury (e.g. broken leg, malnutrition, eye infection...)",
+        "location": "Location",
+        "locationPlaceholder": "e.g. Nizami Street",
+        "urgencyLevel": "Urgency Level",
+        "selectUrgency": "Select urgency",
+        "urgency": {
+          "low": "Low",
+          "moderate": "Moderate",
+          "urgent": "Urgent",
+          "critical": "Critical"
+        },
+        "fundingGoal": "Funding Goal (AZN)",
+        "amountPlaceholder": "e.g. 2500",
+        "contactNumber": "Contact Number",
+        "phonePlaceholder": "e.g. (555) 123-4567",
+        "photo": "Photo",
+        "upload": "Click to upload or drag and drop",
+        "fileLimit": "PNG, JPG up to 5MB",
+        "uploadError": "Could not upload the photo",
+        "submitError": "Could not submit the report",
+        "cancel": "Cancel",
+        "submit": "Submit Report"
+      }
+    },
+    "title": "Injured Animals",
+    "subtitle": "Animals in need of medical attention and community support.",
+    "report": "Report Animal",
+    "reported": "Reported",
+    "donate": "Donate Now",
+    "of": " of ",
+    "funded": "funded",
+    "urgent": "Urgent",
+    "moderate": "Moderate",
+    "low": "Low",
+    "notFound": "Animal not found.",
+    "back": "Back to Injured Animals",
+    "about": "About this case",
+    "contactInfo": "Contact Information",
+    "progress": "Donation Progress",
+    "peopleDonated": "people have donated",
+    "photoOf": "Photo of {name}",
+    "photoOfUnnamed": "Photo of an animal needing help",
+    "reportedBy": "Reported by",
+    "tryAgain": "Try again",
+    "loadError": "Could not load injured-animal reports",
+    "emptyTitle": "No animals need help right now",
+    "emptyText": "New active reports will appear here.",
+    "unnamedAnimal": "Animal needing help",
+    "call": "Call",
+    "fundingProgress": "Fundraising progress",
+    "noFundingGoal": "No funding goal has been set.",
+    "markResolved": "Mark as resolved",
+    "delete": "Delete",
+    "confirmDelete": "Confirm delete",
+    "cancel": "Cancel",
+    "actionError": "Could not complete the action",
+    "urgency": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "urgent": "Urgent",
+      "critical": "Critical"
+    },
+    "status": {
+      "active": "Active",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
+    "share": "Share",
+    "peopleCount": "{count, plural, one {# person has donated} other {# people have donated}}",
+    "fundedPercent": "{percent}% funded"
+  },
+  "posts": {
+    "sharedComponents": {
+      "addPost": {
+        "title": "Create New Post",
+        "chooseType": "Choose the type of post you want to create.",
+        "types": {
+          "donation": {
+            "label": "Donation Campaign",
+            "description": "Raise funds for an animal in need"
+          },
+          "shelter": {
+            "label": "Shelter / Feeding Spot",
+            "description": "Register a new location on the map"
+          },
+          "injured": {
+            "label": "Injured Animal Report",
+            "description": "Alert the community about an animal"
+          }
+        },
+        "cancel": "Cancel",
+        "continue": "Continue",
+        "newDonation": "New Donation Campaign",
+        "newShelter": "New Shelter Location",
+        "reportInjured": "Report Injured Animal",
+        "formDescription": "Fill in the details below to publish your post.",
+        "titleLabel": "Title",
+        "titlePlaceholderDonation": "e.g. Help an animal get surgery",
+        "titlePlaceholderShelter": "e.g. Community Animal Shelter",
+        "titlePlaceholderInjured": "e.g. Injured animal",
+        "descriptionLabel": "Description",
+        "descriptionPlaceholder": "Describe the situation, what help is needed, and any relevant details...",
+        "locationLabel": "Location",
+        "locationPlaceholder": "e.g. Nizami Street",
+        "fundingGoal": "Funding Goal (AZN)",
+        "amountPlaceholder": "e.g. 2500",
+        "urgencyLevel": "Urgency Level",
+        "selectUrgency": "Select urgency",
+        "urgency": {
+          "low": "Low - Needs attention",
+          "medium": "Medium - Needs help soon",
+          "high": "High - Urgent care needed",
+          "critical": "Critical - Emergency"
+        },
+        "photo": "Photo",
+        "upload": "Click to upload or drag and drop",
+        "fileLimit": "JPG, PNG or WEBP. Maximum 5MB.",
+        "category": "Campaign category",
+        "selectCategory": "Select a category",
+        "categories": {
+          "medical": "Medical care",
+          "food": "Food",
+          "supplies": "Supplies",
+          "other": "Other"
+        },
+        "shelterType": "Location type",
+        "shelterTypes": {
+          "shelter": "Shelter",
+          "feeding": "Feeding spot",
+          "colony": "Colony"
+        },
+        "address": "Address",
+        "phone": "Phone",
+        "phonePlaceholder": "Enter a phone number",
+        "hours": "Working hours",
+        "hoursPlaceholder": "e.g. 9:00–18:00",
+        "uploadError": "Could not upload the photo",
+        "submitError": "Could not create this item",
+        "sentForReview": "Sent for review",
+        "reviewDescription": "The location is pending approval and will appear after review.",
+        "created": "Campaign created",
+        "done": "Done",
+        "back": "Back",
+        "publish": "Publish Post"
+      }
+    },
+    "title": "My Posts",
+    "subtitle": "Manage all your shelters and donation campaigns.",
+    "new": "New Post",
+    "allPosts": "All Posts",
+    "allPostsText": "Your shelters and donation campaigns in one place.",
+    "views": "views",
+    "donors": "donors",
+    "active": "Active",
+    "completed": "Completed",
+    "more": "More options",
+    "notFound": "Post not found.",
+    "back": "Back to My Posts",
+    "donationCampaign": "Donation Campaign",
+    "types": {
+      "campaign": "Campaign",
+      "injured": "Injured",
+      "lostFound": "Lost & Found",
+      "shelter": "Shelter"
+    },
+    "status": {
+      "active": "Active",
+      "completed": "Completed",
+      "closed": "Closed",
+      "resolved": "Resolved",
+      "pending": "Pending review",
+      "approved": "Approved",
+      "lost": "Lost",
+      "found": "Found"
+    },
+    "shelterLocation": "Shelter Location",
+    "edit": "Edit Post",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirmDelete": "Confirm delete",
+    "changeStatus": "Change status",
+    "titleLabel": "Title",
+    "fundingGoal": "Funding goal (AZN)",
+    "saved": "Changes saved",
+    "saveError": "Could not save changes",
+    "tryAgain": "Try again",
+    "loadError": "Could not load your posts",
+    "emptyTitle": "You haven't created anything yet",
+    "emptyText": "Your campaigns, reports, and locations will appear here.",
+    "unnamedAnimal": "Injured animal report",
+    "unknownName": "Unknown animal",
+    "share": "Share",
+    "description": "Description",
+    "statistics": "Statistics",
+    "viewsLabel": "Views",
+    "donorsLabel": "Donors",
+    "funded": "funded",
+    "of": " of ",
+    "allPostsCount": "{count, plural, one {# Post} other {# Posts}}",
+    "viewsCount": "{count, plural, one {# view} other {# views}}",
+    "donorsCount": "{count, plural, one {# donor} other {# donors}}",
+    "fundedPercent": "{percent}% funded"
+  }
+}

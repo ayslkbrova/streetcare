@@ -1,64 +1,72 @@
 import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Param,
   Body,
+  Controller,
+  Delete,
+  Get,
   HttpCode,
   HttpStatus,
-  Query,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+  UseGuards,
 } from '@nestjs/common';
 import { PostsService } from './posts.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostResponseDto } from './dto/post-response.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import type { JwtPayload } from '../auth/jwt-payload';
 
 @Controller('posts')
 export class PostsController {
-  constructor(private postsService: PostsService) {}
+  constructor(private readonly postsService: PostsService) {}
 
-  @Post()
-  @HttpCode(HttpStatus.CREATED)
-  async createPost(
-    @Body() createPostDto: CreatePostDto & { userId: number },
-  ): Promise<PostResponseDto> {
-    const { userId, ...dto } = createPostDto;
-    return this.postsService.createPost(userId, dto);
+  // ---- Public (read-only) ----
+  @Get()
+  findAll(): Promise<PostResponseDto[]> {
+    return this.postsService.findAll();
   }
 
-  @Get()
-  async getAllPosts(): Promise<PostResponseDto[]> {
-    return this.postsService.getAllPosts();
+  // ---- Logged-in user ----
+  // Declared before ':id' so "me" isn't parsed as an id
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  findMine(@CurrentUser() user: JwtPayload): Promise<PostResponseDto[]> {
+    return this.postsService.findByUser(user.sub);
   }
 
   @Get('user/:userId')
-  async getPostsByUser(@Param('userId') userId: string): Promise<PostResponseDto[]> {
-    return this.postsService.getPostsByUser(parseInt(userId));
+  findByUser(@Param('userId', ParseIntPipe) userId: number): Promise<PostResponseDto[]> {
+    return this.postsService.findByUser(userId);
   }
 
   @Get(':id')
-  async getPostById(@Param('id') postId: string): Promise<PostResponseDto> {
-    return this.postsService.getPostById(parseInt(postId));
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<PostResponseDto> {
+    return this.postsService.findOne(id);
+  }
+
+  @Post()
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.CREATED)
+  create(@CurrentUser() user: JwtPayload, @Body() dto: CreatePostDto): Promise<PostResponseDto> {
+    return this.postsService.create(user.sub, dto);
   }
 
   @Put(':id')
-  @HttpCode(HttpStatus.OK)
-  async updatePost(
-    @Param('id') postId: string,
-    @Body() updatePostDto: UpdatePostDto & { userId: number },
+  @UseGuards(JwtAuthGuard)
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: UpdatePostDto,
   ): Promise<PostResponseDto> {
-    const { userId, ...dto } = updatePostDto;
-    return this.postsService.updatePost(parseInt(postId), userId, dto);
+    return this.postsService.update(id, user.sub, dto);
   }
 
   @Delete(':id')
-  @HttpCode(HttpStatus.OK)
-  async deletePost(
-    @Param('id') postId: string,
-    @Body() body: { userId: number },
-  ): Promise<{ message: string }> {
-    return this.postsService.deletePost(parseInt(postId), body.userId);
+  @UseGuards(JwtAuthGuard)
+  remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() user: JwtPayload): Promise<{ message: string }> {
+    return this.postsService.remove(id, user.sub);
   }
 }

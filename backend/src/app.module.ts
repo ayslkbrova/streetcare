@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { AppService } from './app.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { join } from 'path';
 import { SupabaseModule } from './supabase/supabase.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
@@ -8,26 +9,29 @@ import { PostsModule } from './posts/posts.module';
 import { AnimalsModule } from './animals/animals.module';
 import { SheltersModule } from './shelters/shelters.module';
 import { CategoriesModule } from './categories/categories.module';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { join } from 'path';
+import { UploadsModule } from './uploads/uploads.module';
+import { NearbyModule } from './nearby/nearby.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
-      TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
+    ConfigModule.forRoot({ isGlobal: true }),
+    TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
+        const url = config.get<string>('DATABASE_URL');
+        const isProd = config.get('NODE_ENV') === 'production';
+        const isLocalDb = !!url && /localhost|127\.0\.0\.1/.test(url);
+
         return {
-          type: 'postgres',
-          url: config.get('DATABASE_URL'),
+          type: 'postgres' as const,
+          url,
           entities: [join(__dirname, 'database/entities/*.entity.{ts,js}')],
-          migrations: [join(__dirname, 'database/migrations/*.{ts,js}')],
-          logging: true,
-          synchronize: true,
-          ssl: { rejectUnauthorized: false },
+          // synchronize auto-changes tables to match entities.
+          // Handy in development, dangerous in production (can drop columns/data).
+          synchronize: !isProd && config.get('DB_SYNCHRONIZE') !== 'false',
+          logging: !isProd ? ['error', 'warn', 'schema'] : ['error'],
+          // Supabase requires SSL; a local Docker Postgres usually doesn't support it
+          ssl: isLocalDb ? false : { rejectUnauthorized: false },
         };
       },
     }),
@@ -38,8 +42,8 @@ import { join } from 'path';
     AnimalsModule,
     SheltersModule,
     CategoriesModule,
+    UploadsModule,
+    NearbyModule,
   ],
-  controllers: [],
-  providers: [AppService],
 })
 export class AppModule {}

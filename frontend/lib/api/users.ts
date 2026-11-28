@@ -11,37 +11,31 @@ export interface UpdateProfileRequest {
   address?: string;
 }
 
-export interface UserResponse {
+export interface MeResponse {
   id: number;
   email: string;
   profile: {
     firstName: string;
     lastName: string;
-    bio?: string;
-    avatar?: string;
-    phone?: string;
-    address?: string;
+    bio: string | null;
+    avatar: string | null;
+    phone: string | null;
+    address: string | null;
   };
-  createdAt: Date;
+  createdAt: string;
+}
+
+export interface PublicUserResponse {
+  id: number;
+  name: string;
+  bio: string | null;
+  avatar: string | null;
+  createdAt: string;
 }
 
 export const usersService = {
-  async getUserProfile(userId: number): Promise<{ data?: UserResponse; error?: string }> {
-    return apiClient.get<UserResponse>(`/users/${userId}`);
-  },
-
-  async getAllUsers(): Promise<{ data?: UserResponse[]; error?: string }> {
-    return apiClient.get<UserResponse[]>('/users');
-  },
-
-  async updateUserProfile(
-    userId: number,
-    data: UpdateProfileRequest,
-  ): Promise<{ data?: UserResponse; error?: string }> {
-    return apiClient.put<UserResponse>(`/users/${userId}`, data);
-  },
-
-  async deleteUser(userId: number): Promise<{ data?: { message: string }; error?: string }> {
-    return apiClient.delete<{ message: string }>(`/users/${userId}`);
-  },
+  getMe: () => apiClient.get<MeResponse>('/users/me'),
+  updateMe: (data: UpdateProfileRequest) => apiClient.put<MeResponse>('/users/me', data),
+  deleteMe: () => apiClient.delete<{ message: string }>('/users/me'),
+  getPublicProfile: (userId: number) => apiClient.get<PublicUserResponse>(`/users/${userId}`),
 };

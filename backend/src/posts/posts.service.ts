@@ -1,115 +1,117 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PostEntity } from '../database/entities/post.entity';
-import { UserEntity } from '../database/entities/user.entity';
+import { PostStatus } from '../shared/enums/post.status.enum';
+import { ContentLanguage } from '../shared/enums/content-language.enum';
+import { assertOwner, displayName, USER_WITH_PROFILE } from '../common/user-display';
+import { createLocationPoint, locationCoordinatesFromRaw } from '../shared/location-point';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostResponseDto } from './dto/post-response.dto';
 
 @Injectable()
 export class PostsService {
-  async createPost(userId: number, createPostDto: CreatePostDto): Promise<PostResponseDto> {
-    const user = await UserEntity.findOne({ where: { id: userId } });
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
-    const post = new PostEntity();
-    post.user_id = userId;
-    post.title = createPostDto.title;
-    post.description = createPostDto.description;
-    post.location = createPostDto.location || null;
-    post.funding_goal = createPostDto.fundingGoal || null;
-    post.status = createPostDto.status || 'ACTIVE';
-    
+  async create(userId: number, dto: CreatePostDto): Promise<PostResponseDto> {
+    const post = PostEntity.create({
+      user_id: userId,
+      title: dto.title,
+      description: dto.description,
+      location: dto.location ?? null,
+      location_point: createLocationPoint(dto.latitude, dto.longitude),
+      category: dto.category ?? null,
+      language: dto.language ?? ContentLanguage.AZ,
+      image_url: dto.imageUrl ?? null,
+      funding_goal: dto.fundingGoal ?? null,
+      status: dto.status ?? PostStatus.ACTIVE,
+    });
     await post.save();
-
-    return this.postToResponse(post, user.email);
+    return this.findOne(post.id);
   }
 
-  async getAllPosts(): Promise<PostResponseDto[]> {
-    const posts = await PostEntity.find({
-      relations: ['user'],
-      order: { created_at: 'DESC' },
-    });
-
-    return posts.map((post) => this.postToResponse(post, post.user.email));
+  async findAll(): Promise<PostResponseDto[]> {
+    const { entities, raw } = await this.postQuery().orderBy('post.created_at', 'DESC').getRawAndEntities();
+    return entities.map((post, index) =>
+      this.toResponse(post, locationCoordinatesFromRaw(raw[index])),
+    );
   }
 
-  async getPostById(postId: number): Promise<PostResponseDto> {
-    const post = await PostEntity.findOne({
-      where: { id: postId },
-      relations: ['user'],
-    });
-
-    if (!post) {
-      throw new NotFoundException('Post not found');
-    }
-
-    return this.postToResponse(post, post.user.email);
+  async findByUser(userId: number): Promise<PostResponseDto[]> {
+    const { entities, raw } = await this.postQuery()
+      .andWhere('post.user_id = :userId', { userId })
+      .orderBy('post.created_at', 'DESC')
+      .getRawAndEntities();
+    return entities.map((post, index) =>
+      this.toResponse(post, locationCoordinatesFromRaw(raw[index])),
+    );
   }
 
-  async updatePost(
-    postId: number,
-    userId: number,
-    updatePostDto: UpdatePostDto,
-  ): Promise<PostResponseDto> {
-    const post = await PostEntity.findOne({ where: { id: postId } });
-    if (!post) {
-      throw new NotFoundException('Post not found');
-    }
+  async findOne(id: number): Promise<PostResponseDto> {
+    const { entities, raw } = await this.postQuery()
+      .andWhere('post.id = :id', { id })
+      .getRawAndEntities();
+    if (!entities[0]) throw new NotFoundException('Post not found');
+    return this.toResponse(entities[0], locationCoordinatesFromRaw(raw[0]));
+  }
 
-    if (post.user_id !== userId) {
-      throw new NotFoundException('Unauthorized to update this post');
-    }
+  async update(id: number, userId: number, dto: UpdatePostDto): Promise<PostResponseDto> {
+    const post = await this.getOrFail(id);
+    assertOwner(post.user_id, userId, 'posts');
 
-    if (updatePostDto.title) post.title = updatePostDto.title;
-    if (updatePostDto.description) post.description = updatePostDto.description;
-    if (updatePostDto.location) post.location = updatePostDto.location;
-    if (updatePostDto.fundingGoal) post.funding_goal = updatePostDto.fundingGoal;
-    if (updatePostDto.amountRaised !== undefined) post.amount_raised = updatePostDto.amountRaised;
-    if (updatePostDto.status) post.status = updatePostDto.status;
+    // `!== undefined` (not truthiness) so values like 0 or "" can be saved
+    if (dto.title !== undefined) post.title = dto.title;
+    if (dto.description !== undefined) post.description = dto.description;
+    if (dto.location !== undefined) post.location = dto.location;
+    if (dto.latitude !== undefined || dto.longitude !== undefined) {
+      post.location_point = createLocationPoint(dto.latitude, dto.longitude);
+    }
+    if (dto.category !== undefined) post.category = dto.category;
+    if (dto.language !== undefined) post.language = dto.language;
+    if (dto.imageUrl !== undefined) post.image_url = dto.imageUrl;
+    if (dto.fundingGoal !== undefined) post.funding_goal = dto.fundingGoal;
+    if (dto.status !== undefined) post.status = dto.status;
 
     await post.save();
-
-    const user = await UserEntity.findOne({ where: { id: userId } });
-    return this.postToResponse(post, user.email);
+    return this.findOne(id);
   }
 
-  async deletePost(postId: number, userId: number): Promise<{ message: string }> {
-    const post = await PostEntity.findOne({ where: { id: postId } });
-    if (!post) {
-      throw new NotFoundException('Post not found');
-    }
-
-    if (post.user_id !== userId) {
-      throw new NotFoundException('Unauthorized to delete this post');
-    }
-
+  async remove(id: number, userId: number): Promise<{ message: string }> {
+    const post = await this.getOrFail(id);
+    assertOwner(post.user_id, userId, 'posts');
     await post.remove();
     return { message: 'Post deleted successfully' };
   }
 
-  async getPostsByUser(userId: number): Promise<PostResponseDto[]> {
-    const posts = await PostEntity.find({
-      where: { user_id: userId },
-      relations: ['user'],
-      order: { created_at: 'DESC' },
-    });
-
-    return posts.map((post) => this.postToResponse(post, post.user.email));
+  private async getOrFail(id: number): Promise<PostEntity> {
+    const post = await PostEntity.findOne({ where: { id }, relations: USER_WITH_PROFILE });
+    if (!post) throw new NotFoundException('Post not found');
+    return post;
   }
 
-  private postToResponse(post: PostEntity, userName: string): PostResponseDto {
+  private postQuery() {
+    return PostEntity.createQueryBuilder('post')
+      .leftJoinAndSelect('post.user', 'user')
+      .leftJoinAndSelect('user.profile', 'profile')
+      .addSelect('ST_Y(post.location_point::geometry)', 'latitude')
+      .addSelect('ST_X(post.location_point::geometry)', 'longitude');
+  }
+
+  private toResponse(
+    post: PostEntity,
+    coordinates: { latitude: number | null; longitude: number | null },
+  ): PostResponseDto {
     return {
       id: post.id,
       title: post.title,
       description: post.description,
       location: post.location,
+      ...coordinates,
+      category: post.category,
+      language: post.language,
+      imageUrl: post.image_url,
       fundingGoal: post.funding_goal,
       amountRaised: post.amount_raised,
       status: post.status,
       userId: post.user_id,
-      userName,
+      userName: displayName(post.user),
       createdAt: post.created_at,
       updatedAt: post.updated_at,
     };

@@ -1,214 +1,231 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjuredAnimalEntity } from '../database/entities/injured.animal.entity';
 import { LostFoundEntity } from '../database/entities/lost.found.entity';
-import { UserEntity } from '../database/entities/user.entity';
+import { UrgencyLevel } from '../shared/enums/urgency.level.enum';
+import { InjuredAnimalStatus } from '../shared/enums/injured.animal.status.enum';
+import { ContentLanguage } from '../shared/enums/content-language.enum';
+import { assertOwner, displayName, USER_WITH_PROFILE } from '../common/user-display';
+import { createLocationPoint, locationCoordinatesFromRaw } from '../shared/location-point';
 import { CreateInjuredAnimalDto } from './dto/create-injured-animal.dto';
+import { UpdateInjuredAnimalDto } from './dto/update-injured-animal.dto';
 import { CreateLostFoundDto } from './dto/create-lost-found.dto';
-import { AnimalResponseDto } from './dto/animal-response.dto';
+import { UpdateLostFoundDto } from './dto/update-lost-found.dto';
+import type { InjuredAnimalResponseDto, LostFoundResponseDto } from './dto/animal-response.dto';
 
 @Injectable()
 export class AnimalsService {
-  // INJURED ANIMALS
-  async createInjuredAnimal(
-    userId: number,
-    createDto: CreateInjuredAnimalDto,
-  ): Promise<AnimalResponseDto> {
-    const user = await UserEntity.findOne({ where: { id: userId } });
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
+  // ================= INJURED =================
 
-    const animal = new InjuredAnimalEntity();
-    animal.user_id = userId;
-    animal.description = createDto.description;
-    animal.location = createDto.location;
-    animal.animal_type = createDto.animalType || '';
-    animal.urgency_level = createDto.urgencyLevel || 'MEDIUM';
-    animal.status = createDto.status || 'REPORTED';
-    animal.contact = createDto.contact || '';
-
-    await animal.save();
-    return this.injuredAnimalToResponse(animal, user.email);
-  }
-
-  async getInjuredAnimals(): Promise<AnimalResponseDto[]> {
-    const animals = await InjuredAnimalEntity.find({
-      relations: ['user'],
-      order: { created_at: 'DESC' },
+  async createInjured(userId: number, dto: CreateInjuredAnimalDto): Promise<InjuredAnimalResponseDto> {
+    const animal = InjuredAnimalEntity.create({
+      user_id: userId,
+      animal_name: dto.animalName ?? null,
+      species: dto.species ?? null,
+      language: dto.language ?? ContentLanguage.AZ,
+      condition: dto.condition,
+      location: dto.location,
+      location_point: createLocationPoint(dto.latitude, dto.longitude),
+      urgency_level: dto.urgencyLevel ?? UrgencyLevel.MODERATE,
+      funding_goal: dto.fundingGoal ?? null,
+      contact_phone: dto.contactPhone ?? null,
+      image_url: dto.imageUrl ?? null,
+      status: dto.status ?? InjuredAnimalStatus.ACTIVE,
     });
-
-    return animals.map((animal) => this.injuredAnimalToResponse(animal, animal.user.email));
-  }
-
-  async getInjuredAnimalById(animalId: number): Promise<AnimalResponseDto> {
-    const animal = await InjuredAnimalEntity.findOne({
-      where: { id: animalId },
-      relations: ['user'],
-    });
-
-    if (!animal) {
-      throw new NotFoundException('Animal report not found');
-    }
-
-    return this.injuredAnimalToResponse(animal, animal.user.email);
-  }
-
-  async updateInjuredAnimal(
-    animalId: number,
-    userId: number,
-    updateDto: Partial<CreateInjuredAnimalDto>,
-  ): Promise<AnimalResponseDto> {
-    const animal = await InjuredAnimalEntity.findOne({ where: { id: animalId } });
-    if (!animal) {
-      throw new NotFoundException('Animal report not found');
-    }
-
-    if (animal.user_id !== userId) {
-      throw new NotFoundException('Unauthorized');
-    }
-
-    if (updateDto.description) animal.description = updateDto.description;
-    if (updateDto.location) animal.location = updateDto.location;
-    if (updateDto.animalType) animal.animal_type = updateDto.animalType;
-    if (updateDto.urgencyLevel) animal.urgency_level = updateDto.urgencyLevel;
-    if (updateDto.status) animal.status = updateDto.status;
-    if (updateDto.contact) animal.contact = updateDto.contact;
-
     await animal.save();
-
-    const user = await UserEntity.findOne({ where: { id: userId } });
-    return this.injuredAnimalToResponse(animal, user.email);
+    return this.findInjured(animal.id);
   }
 
-  async deleteInjuredAnimal(animalId: number, userId: number): Promise<{ message: string }> {
-    const animal = await InjuredAnimalEntity.findOne({ where: { id: animalId } });
-    if (!animal) {
-      throw new NotFoundException('Animal report not found');
-    }
-
-    if (animal.user_id !== userId) {
-      throw new NotFoundException('Unauthorized');
-    }
-
-    await animal.remove();
-    return { message: 'Animal report deleted' };
+  async findAllInjured(userId?: number): Promise<InjuredAnimalResponseDto[]> {
+    const query = this.injuredQuery().orderBy('animal.created_at', 'DESC');
+    if (userId !== undefined) query.andWhere('animal.user_id = :userId', { userId });
+    const { entities, raw } = await query.getRawAndEntities();
+    return entities.map((animal, index) =>
+      this.injuredToResponse(animal, locationCoordinatesFromRaw(raw[index])),
+    );
   }
 
-  // LOST/FOUND ANIMALS
-  async createLostFoundAnimal(
-    userId: number,
-    createDto: CreateLostFoundDto,
-  ): Promise<AnimalResponseDto> {
-    const user = await UserEntity.findOne({ where: { id: userId } });
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
-    const animal = new LostFoundEntity();
-    animal.user_id = userId;
-    animal.description = createDto.description;
-    animal.location = createDto.location;
-    animal.animal_type = createDto.animalType || '';
-    animal.status = createDto.status || 'LOST';
-    animal.contact = createDto.contact || '';
-    animal.reward = createDto.reward || null;
-
-    await animal.save();
-    return this.lostFoundToResponse(animal, user.email);
+  async findInjured(id: number): Promise<InjuredAnimalResponseDto> {
+    const { entities, raw } = await this.injuredQuery()
+      .andWhere('animal.id = :id', { id })
+      .getRawAndEntities();
+    if (!entities[0]) throw new NotFoundException('Injured animal report not found');
+    return this.injuredToResponse(entities[0], locationCoordinatesFromRaw(raw[0]));
   }
 
-  async getLostFoundAnimals(): Promise<AnimalResponseDto[]> {
-    const animals = await LostFoundEntity.find({
-      relations: ['user'],
-      order: { created_at: 'DESC' },
+  async updateInjured(id: number, userId: number, dto: UpdateInjuredAnimalDto): Promise<InjuredAnimalResponseDto> {
+    const a = await this.getInjuredOrFail(id);
+    assertOwner(a.user_id, userId, 'reports');
+
+    if (dto.animalName !== undefined) a.animal_name = dto.animalName;
+    if (dto.species !== undefined) a.species = dto.species;
+    if (dto.language !== undefined) a.language = dto.language;
+    if (dto.condition !== undefined) a.condition = dto.condition;
+    if (dto.location !== undefined) a.location = dto.location;
+    if (dto.latitude !== undefined || dto.longitude !== undefined) {
+      a.location_point = createLocationPoint(dto.latitude, dto.longitude);
+    }
+    if (dto.urgencyLevel !== undefined) a.urgency_level = dto.urgencyLevel;
+    if (dto.fundingGoal !== undefined) a.funding_goal = dto.fundingGoal;
+    if (dto.contactPhone !== undefined) a.contact_phone = dto.contactPhone;
+    if (dto.imageUrl !== undefined) a.image_url = dto.imageUrl;
+    if (dto.status !== undefined) a.status = dto.status;
+
+    await a.save();
+    return this.findInjured(id);
+  }
+
+  async removeInjured(id: number, userId: number): Promise<{ message: string }> {
+    const a = await this.getInjuredOrFail(id);
+    assertOwner(a.user_id, userId, 'reports');
+    await a.remove();
+    return { message: 'Report deleted successfully' };
+  }
+
+  // ================= LOST / FOUND =================
+
+  async createLostFound(userId: number, dto: CreateLostFoundDto): Promise<LostFoundResponseDto> {
+    const item = LostFoundEntity.create({
+      user_id: userId,
+      status: dto.status,
+      pet_name: dto.petName ?? null,
+      species: dto.species ?? null,
+      language: dto.language ?? ContentLanguage.AZ,
+      breed: dto.breed ?? null,
+      location: dto.location,
+      location_point: createLocationPoint(dto.latitude, dto.longitude),
+      description: dto.description,
+      contact_phone: dto.contactPhone ?? null,
+      reward: dto.reward ?? null,
+      image_url: dto.imageUrl ?? null,
     });
-
-    return animals.map((animal) => this.lostFoundToResponse(animal, animal.user.email));
+    await item.save();
+    return this.findLostFound(item.id);
   }
 
-  async getLostFoundAnimalById(animalId: number): Promise<AnimalResponseDto> {
-    const animal = await LostFoundEntity.findOne({
-      where: { id: animalId },
-      relations: ['user'],
-    });
-
-    if (!animal) {
-      throw new NotFoundException('Animal report not found');
-    }
-
-    return this.lostFoundToResponse(animal, animal.user.email);
+  async findAllLostFound(userId?: number): Promise<LostFoundResponseDto[]> {
+    const query = this.lostFoundQuery().orderBy('item.created_at', 'DESC');
+    if (userId !== undefined) query.andWhere('item.user_id = :userId', { userId });
+    const { entities, raw } = await query.getRawAndEntities();
+    return entities.map((item, index) =>
+      this.lostFoundToResponse(item, locationCoordinatesFromRaw(raw[index])),
+    );
   }
 
-  async updateLostFoundAnimal(
-    animalId: number,
-    userId: number,
-    updateDto: Partial<CreateLostFoundDto>,
-  ): Promise<AnimalResponseDto> {
-    const animal = await LostFoundEntity.findOne({ where: { id: animalId } });
-    if (!animal) {
-      throw new NotFoundException('Animal report not found');
-    }
-
-    if (animal.user_id !== userId) {
-      throw new NotFoundException('Unauthorized');
-    }
-
-    if (updateDto.description) animal.description = updateDto.description;
-    if (updateDto.location) animal.location = updateDto.location;
-    if (updateDto.animalType) animal.animal_type = updateDto.animalType;
-    if (updateDto.status) animal.status = updateDto.status;
-    if (updateDto.contact) animal.contact = updateDto.contact;
-    if (updateDto.reward !== undefined) animal.reward = updateDto.reward;
-
-    await animal.save();
-
-    const user = await UserEntity.findOne({ where: { id: userId } });
-    return this.lostFoundToResponse(animal, user.email);
+  async findLostFound(id: number): Promise<LostFoundResponseDto> {
+    const { entities, raw } = await this.lostFoundQuery()
+      .andWhere('item.id = :id', { id })
+      .getRawAndEntities();
+    if (!entities[0]) throw new NotFoundException('Lost/found report not found');
+    return this.lostFoundToResponse(entities[0], locationCoordinatesFromRaw(raw[0]));
   }
 
-  async deleteLostFoundAnimal(animalId: number, userId: number): Promise<{ message: string }> {
-    const animal = await LostFoundEntity.findOne({ where: { id: animalId } });
-    if (!animal) {
-      throw new NotFoundException('Animal report not found');
-    }
+  async updateLostFound(id: number, userId: number, dto: UpdateLostFoundDto): Promise<LostFoundResponseDto> {
+    const i = await this.getLostFoundOrFail(id);
+    assertOwner(i.user_id, userId, 'reports');
 
-    if (animal.user_id !== userId) {
-      throw new NotFoundException('Unauthorized');
+    if (dto.status !== undefined) i.status = dto.status;
+    if (dto.petName !== undefined) i.pet_name = dto.petName;
+    if (dto.species !== undefined) i.species = dto.species;
+    if (dto.language !== undefined) i.language = dto.language;
+    if (dto.breed !== undefined) i.breed = dto.breed;
+    if (dto.location !== undefined) i.location = dto.location;
+    if (dto.latitude !== undefined || dto.longitude !== undefined) {
+      i.location_point = createLocationPoint(dto.latitude, dto.longitude);
     }
+    if (dto.description !== undefined) i.description = dto.description;
+    if (dto.contactPhone !== undefined) i.contact_phone = dto.contactPhone;
+    if (dto.reward !== undefined) i.reward = dto.reward;
+    if (dto.imageUrl !== undefined) i.image_url = dto.imageUrl;
+    if (dto.isResolved !== undefined) i.is_resolved = dto.isResolved;
 
-    await animal.remove();
-    return { message: 'Animal report deleted' };
+    await i.save();
+    return this.findLostFound(id);
   }
 
-  private injuredAnimalToResponse(animal: InjuredAnimalEntity, userName: string): AnimalResponseDto {
+  async removeLostFound(id: number, userId: number): Promise<{ message: string }> {
+    const i = await this.getLostFoundOrFail(id);
+    assertOwner(i.user_id, userId, 'reports');
+    await i.remove();
+    return { message: 'Report deleted successfully' };
+  }
+
+  // ================= helpers =================
+
+  private async getInjuredOrFail(id: number) {
+    const a = await InjuredAnimalEntity.findOne({ where: { id }, relations: USER_WITH_PROFILE });
+    if (!a) throw new NotFoundException('Injured animal report not found');
+    return a;
+  }
+
+  private async getLostFoundOrFail(id: number) {
+    const i = await LostFoundEntity.findOne({ where: { id }, relations: USER_WITH_PROFILE });
+    if (!i) throw new NotFoundException('Lost/found report not found');
+    return i;
+  }
+
+  private injuredQuery() {
+    return InjuredAnimalEntity.createQueryBuilder('animal')
+      .leftJoinAndSelect('animal.user', 'user')
+      .leftJoinAndSelect('user.profile', 'profile')
+      .addSelect('ST_Y(animal.location_point::geometry)', 'latitude')
+      .addSelect('ST_X(animal.location_point::geometry)', 'longitude');
+  }
+
+  private lostFoundQuery() {
+    return LostFoundEntity.createQueryBuilder('item')
+      .leftJoinAndSelect('item.user', 'user')
+      .leftJoinAndSelect('user.profile', 'profile')
+      .addSelect('ST_Y(item.location_point::geometry)', 'latitude')
+      .addSelect('ST_X(item.location_point::geometry)', 'longitude');
+  }
+
+  private injuredToResponse(
+    a: InjuredAnimalEntity,
+    coordinates: { latitude: number | null; longitude: number | null },
+  ): InjuredAnimalResponseDto {
     return {
-      id: animal.id,
-      description: animal.description,
-      location: animal.location,
-      animalType: animal.animal_type,
-      status: animal.status,
-      userId: animal.user_id,
-      userName,
-      contact: animal.contact,
-      urgencyLevel: animal.urgency_level,
-      createdAt: animal.created_at,
-      updatedAt: animal.updated_at,
+      id: a.id,
+      animalName: a.animal_name,
+      species: a.species,
+      language: a.language,
+      condition: a.condition,
+      location: a.location,
+      ...coordinates,
+      urgencyLevel: a.urgency_level,
+      fundingGoal: a.funding_goal,
+      amountRaised: a.amount_raised,
+      contactPhone: a.contact_phone,
+      imageUrl: a.image_url,
+      status: a.status,
+      userId: a.user_id,
+      userName: displayName(a.user),
+      createdAt: a.created_at,
+      updatedAt: a.updated_at,
     };
   }
 
-  private lostFoundToResponse(animal: LostFoundEntity, userName: string): AnimalResponseDto {
+  private lostFoundToResponse(
+    i: LostFoundEntity,
+    coordinates: { latitude: number | null; longitude: number | null },
+  ): LostFoundResponseDto {
     return {
-      id: animal.id,
-      description: animal.description,
-      location: animal.location,
-      animalType: animal.animal_type,
-      status: animal.status,
-      userId: animal.user_id,
-      userName,
-      contact: animal.contact,
-      reward: animal.reward,
-      createdAt: animal.created_at,
-      updatedAt: animal.updated_at,
+      id: i.id,
+      status: i.status,
+      petName: i.pet_name,
+      species: i.species,
+      language: i.language,
+      breed: i.breed,
+      location: i.location,
+      ...coordinates,
+      description: i.description,
+      contactPhone: i.contact_phone,
+      reward: i.reward,
+      imageUrl: i.image_url,
+      isResolved: i.is_resolved,
+      userId: i.user_id,
+      userName: displayName(i.user),
+      createdAt: i.created_at,
+      updatedAt: i.updated_at,
     };
   }
 }

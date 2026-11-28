@@ -1,7 +1,9 @@
-import Link from "next/link"
+import { useTranslations } from "next-intl"
+import { Link } from "@/i18n/navigation"
 import { Heart } from "lucide-react"
 
 export function Footer() {
+  const t = useTranslations("footer.sharedComponents.landing")
   return (
     <footer className="border-t border-border bg-card">
       <div className="mx-auto max-w-7xl px-6 py-12">
@@ -14,40 +16,40 @@ export function Footer() {
               <span className="text-lg font-bold text-foreground font-serif">StreetCare</span>
             </Link>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              A community-based platform that helps people support street animals through donations, shelters, and care.
+              {t("description")}
             </p>
           </div>
 
           <div className="flex flex-col gap-3">
-            <h4 className="text-sm font-semibold text-foreground">Platform</h4>
-            <Link href="#map" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Shelter Map</Link>
-            <Link href="#donate" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Donate</Link>
-            <Link href="#lost-found" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Lost & Found</Link>
-            <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Dashboard</Link>
+            <h4 className="text-sm font-semibold text-foreground">{t("platform")}</h4>
+            <Link href="#map" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("shelterMap")}</Link>
+            <Link href="#donate" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("donate")}</Link>
+            <Link href="#lost-found" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("lostFound")}</Link>
+            <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("dashboard")}</Link>
           </div>
 
           <div className="flex flex-col gap-3">
-            <h4 className="text-sm font-semibold text-foreground">Company</h4>
-            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">About Us</Link>
-            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Blog</Link>
-            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Careers</Link>
-            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
+            <h4 className="text-sm font-semibold text-foreground">{t("company")}</h4>
+            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("about")}</Link>
+            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("blog")}</Link>
+            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("careers")}</Link>
+            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("contact")}</Link>
           </div>
 
           <div className="flex flex-col gap-3">
-            <h4 className="text-sm font-semibold text-foreground">Legal</h4>
-            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
-            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Terms of Service</Link>
-            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Cookie Policy</Link>
+            <h4 className="text-sm font-semibold text-foreground">{t("legal")}</h4>
+            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("privacy")}</Link>
+            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("terms")}</Link>
+            <Link href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("cookies")}</Link>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 md:flex-row">
           <p className="text-sm text-muted-foreground">
-            &copy; 2026 StreetCare. All rights reserved.
+            {t("copyright")}
           </p>
           <p className="text-sm text-muted-foreground">
-            Made with care for animals everywhere.
+            {t("madeWithCare")}
           </p>
         </div>
       </div>

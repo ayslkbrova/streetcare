@@ -1,60 +1,49 @@
 'use client';
 
 import { apiClient } from '../api-client';
+import type { ContentLanguage } from '../content-language';
+
+export type ShelterType = 'shelter' | 'feeding' | 'colony';
 
 export interface CreateShelterRequest {
   title: string;
   address: string;
+  language?: ContentLanguage;
   location?: string;
-  type: string;
+  latitude?: number;
+  longitude?: number;
+  type: ShelterType;
   phone?: string;
   workingHours?: string;
   description?: string;
-  status?: string;
-  userId?: number;
 }
 
 export interface ShelterResponse {
   id: number;
   title: string;
   address: string;
-  location?: string;
-  type: string;
-  phone?: string;
-  workingHours?: string;
-  description?: string;
-  status: string;
+  language: ContentLanguage;
+  location: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  type: ShelterType;
+  phone: string | null;
+  workingHours: string | null;
+  description: string | null;
+  status: 'pending' | 'approved';
   userId: number;
   userName: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export const sheltersService = {
-  async createShelter(data: CreateShelterRequest): Promise<{ data?: ShelterResponse; error?: string }> {
-    return apiClient.post<ShelterResponse>('/shelters', data);
-  },
-
-  async getAllShelters(): Promise<{ data?: ShelterResponse[]; error?: string }> {
-    return apiClient.get<ShelterResponse[]>('/shelters');
-  },
-
-  async getShelterById(shelterId: number): Promise<{ data?: ShelterResponse; error?: string }> {
-    return apiClient.get<ShelterResponse>(`/shelters/${shelterId}`);
-  },
-
-  async getSheltersByUser(userId: number): Promise<{ data?: ShelterResponse[]; error?: string }> {
-    return apiClient.get<ShelterResponse[]>(`/shelters/user/${userId}`);
-  },
-
-  async updateShelter(
-    shelterId: number,
-    data: Partial<CreateShelterRequest>,
-  ): Promise<{ data?: ShelterResponse; error?: string }> {
-    return apiClient.put<ShelterResponse>(`/shelters/${shelterId}`, data);
-  },
-
-  async deleteShelter(shelterId: number, userId: number): Promise<{ data?: { message: string }; error?: string }> {
-    return apiClient.delete<{ message: string }>(`/shelters/${shelterId}`, { userId });
-  },
+  createShelter: (data: CreateShelterRequest) => apiClient.post<ShelterResponse>('/shelters', data),
+  getAllShelters: () => apiClient.get<ShelterResponse[]>('/shelters'),
+  getMyShelters: () => apiClient.get<ShelterResponse[]>('/shelters/me'),
+  getShelterById: (id: number) => apiClient.get<ShelterResponse>(`/shelters/${id}`),
+  getSheltersByUser: (userId: number) => apiClient.get<ShelterResponse[]>(`/shelters/user/${userId}`),
+  updateShelter: (id: number, data: Partial<CreateShelterRequest>) =>
+    apiClient.put<ShelterResponse>(`/shelters/${id}`, data),
+  deleteShelter: (id: number) => apiClient.delete<{ message: string }>(`/shelters/${id}`),
 };

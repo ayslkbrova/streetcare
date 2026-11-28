@@ -1,13 +1,25 @@
+export class ProfileDto {
+  firstName: string;
+  lastName: string;
+  bio: string | null;
+  avatar: string | null;
+  phone: string | null;
+  address: string | null;
+}
+
+/** Returned only to the owner (GET /users/me) */
 export class UserResponseDto {
   id: number;
   email: string;
-  profile: {
-    firstName: string;
-    lastName: string;
-    bio?: string;
-    avatar?: string;
-    phone?: string;
-    address?: string;
-  };
+  profile: ProfileDto;
+  createdAt: Date;
+}
+
+/** Returned to everyone (GET /users/:id) — no email, phone or address */
+export class PublicUserDto {
+  id: number;
+  name: string;
+  bio: string | null;
+  avatar: string | null;
   createdAt: Date;
 }

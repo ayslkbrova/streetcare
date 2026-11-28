@@ -1,7 +1,6 @@
 import {
   BaseEntity,
   BeforeInsert,
-  BeforeUpdate,
   Column,
   CreateDateColumn,
   Entity,
@@ -25,10 +24,11 @@ export class UserEntity extends BaseEntity {
   @Column({ unique: true })
   email: string;
 
-  @Column()
+  // select: false → the hash is never returned by normal queries
+  @Column({ select: false })
   password: string;
 
-  @OneToOne(() => ProfileEntity, (profile) => profile.user, { cascade: true })
+  @OneToOne(() => ProfileEntity, (profile) => profile.user)
   profile: ProfileEntity;
 
   @OneToMany(() => ShelterEntity, (shelter) => shelter.user)
@@ -43,16 +43,18 @@ export class UserEntity extends BaseEntity {
   @OneToMany(() => LostFoundEntity, (lostFound) => lostFound.user)
   lostFounds: LostFoundEntity[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: 'timestamptz' })
   created_at: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: 'timestamptz' })
   updated_at: Date;
 
+  // Only on insert. The old @BeforeUpdate re-hashed the already-hashed
+  // password on every save, which broke login after any user update.
   @BeforeInsert()
-  @BeforeUpdate()
   async hashPassword() {
-    if (!this.password) return;
-    this.password = await bcrypt.hash(this.password, 10);
+    if (this.password) {
+      this.password = await bcrypt.hash(this.password, 10);
+    }
   }
 }

@@ -1,46 +1,37 @@
-import {
-  Controller,
-  Get,
-  Put,
-  Delete,
-  Param,
-  Body,
-  HttpCode,
-  HttpStatus,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Put, UseGuards } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import { UserResponseDto } from './dto/user-response.dto';
+import { PublicUserDto, UserResponseDto } from './dto/user-response.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import type { JwtPayload } from '../auth/jwt-payload';
 
+// The old GET /users (list of every user + email) and PUT/DELETE /users/:id
+// (anyone could edit or delete anyone) are replaced by /users/me.
 @Controller('users')
 export class UsersController {
-  constructor(private usersService: UsersService) {}
+  constructor(private readonly usersService: UsersService) {}
 
-  @Get()
-  async getAllUsers(): Promise<UserResponseDto[]> {
-    return this.usersService.getAllUsers();
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  getMe(@CurrentUser() user: JwtPayload): Promise<UserResponseDto> {
+    return this.usersService.getMe(user.sub);
+  }
+
+  @Put('me')
+  @UseGuards(JwtAuthGuard)
+  updateMe(@CurrentUser() user: JwtPayload, @Body() dto: UpdateProfileDto): Promise<UserResponseDto> {
+    return this.usersService.updateMe(user.sub, dto);
+  }
+
+  @Delete('me')
+  @UseGuards(JwtAuthGuard)
+  deleteMe(@CurrentUser() user: JwtPayload): Promise<{ message: string }> {
+    return this.usersService.deleteMe(user.sub);
   }
 
   @Get(':id')
-  async getUserProfile(@Param('id') userId: string): Promise<UserResponseDto> {
-    return this.usersService.getUserProfile(parseInt(userId));
-  }
-
-  @Put(':id')
-  @HttpCode(HttpStatus.OK)
-  async updateUserProfile(
-    @Param('id') userId: string,
-    @Body() updateProfileDto: UpdateProfileDto,
-  ): Promise<UserResponseDto> {
-    return this.usersService.updateUserProfile(
-      parseInt(userId),
-      updateProfileDto,
-    );
-  }
-
-  @Delete(':id')
-  @HttpCode(HttpStatus.OK)
-  async deleteUser(@Param('id') userId: string): Promise<{ message: string }> {
-    return this.usersService.deleteUser(parseInt(userId));
+  getPublic(@Param('id', ParseIntPipe) id: number): Promise<PublicUserDto> {
+    return this.usersService.getPublic(id);
   }
 }
