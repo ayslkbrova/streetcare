@@ -13,27 +13,29 @@ import { UploadsModule } from './uploads/uploads.module';
 import { NearbyModule } from './nearby/nearby.module';
 import { AdminModule } from './admin/admin.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { HealthController } from './health/health.controller';
+import { validateEnvironment } from './config/env.validation';
 
 @Module({
+  controllers: [HealthController],
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
         const url = config.get<string>('DATABASE_URL');
         const isProd = config.get('NODE_ENV') === 'production';
-        const isLocalDb = !!url && /localhost|127\.0\.0\.1/.test(url);
-
         return {
           type: 'postgres' as const,
           url,
           entities: [join(__dirname, 'database/entities/*.entity.{ts,js}')],
-          // synchronize auto-changes tables to match entities.
-          // Handy in development, dangerous in production (can drop columns/data).
-          synchronize: !isProd && config.get('DB_SYNCHRONIZE') !== 'false',
+          synchronize: config.get('DB_SYNCHRONIZE') === 'true',
           logging: !isProd ? ['error', 'warn', 'schema'] : ['error'],
-          // Supabase requires SSL; a local Docker Postgres usually doesn't support it
-          ssl: isLocalDb ? false : { rejectUnauthorized: false },
+          ssl: { rejectUnauthorized: false },
+          extra: { max: 5 },
         };
       },
     }),
@@ -49,5 +51,6 @@ import { NotificationsModule } from './notifications/notifications.module';
     AdminModule,
     NotificationsModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

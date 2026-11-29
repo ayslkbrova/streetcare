@@ -18,7 +18,9 @@ export class UploadsService {
     private readonly supabase: SupabaseService,
     config: ConfigService,
   ) {
-    this.bucket = config.get<string>('SUPABASE_BUCKET') ?? 'animal-images';
+    const bucket = config.get<string>('SUPABASE_BUCKET');
+    if (!bucket) throw new Error('SUPABASE_BUCKET must be configured');
+    this.bucket = bucket;
   }
 
   /**
