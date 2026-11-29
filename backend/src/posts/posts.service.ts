@@ -28,7 +28,10 @@ export class PostsService {
   }
 
   async findAll(): Promise<PostResponseDto[]> {
-    const { entities, raw } = await this.postQuery().orderBy('post.created_at', 'DESC').getRawAndEntities();
+    const { entities, raw } = await this.postQuery()
+      .andWhere('user.is_blocked = false')
+      .orderBy('post.created_at', 'DESC')
+      .getRawAndEntities();
     return entities.map((post, index) =>
       this.toResponse(post, locationCoordinatesFromRaw(raw[index])),
     );
@@ -37,6 +40,7 @@ export class PostsService {
   async findByUser(userId: number): Promise<PostResponseDto[]> {
     const { entities, raw } = await this.postQuery()
       .andWhere('post.user_id = :userId', { userId })
+      .andWhere('user.is_blocked = false')
       .orderBy('post.created_at', 'DESC')
       .getRawAndEntities();
     return entities.map((post, index) =>
@@ -47,6 +51,7 @@ export class PostsService {
   async findOne(id: number): Promise<PostResponseDto> {
     const { entities, raw } = await this.postQuery()
       .andWhere('post.id = :id', { id })
+      .andWhere('user.is_blocked = false')
       .getRawAndEntities();
     if (!entities[0]) throw new NotFoundException('Post not found');
     return this.toResponse(entities[0], locationCoordinatesFromRaw(raw[0]));

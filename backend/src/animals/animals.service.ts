@@ -11,9 +11,12 @@ import { UpdateInjuredAnimalDto } from './dto/update-injured-animal.dto';
 import { CreateLostFoundDto } from './dto/create-lost-found.dto';
 import { UpdateLostFoundDto } from './dto/update-lost-found.dto';
 import type { InjuredAnimalResponseDto, LostFoundResponseDto } from './dto/animal-response.dto';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class AnimalsService {
+  constructor(private readonly notificationsService: NotificationsService) {}
+
   // ================= INJURED =================
 
   async createInjured(userId: number, dto: CreateInjuredAnimalDto): Promise<InjuredAnimalResponseDto> {
@@ -32,12 +35,14 @@ export class AnimalsService {
       status: dto.status ?? InjuredAnimalStatus.ACTIVE,
     });
     await animal.save();
+    void this.notificationsService.notifyNearbyInjured(animal);
     return this.findInjured(animal.id);
   }
 
   async findAllInjured(userId?: number): Promise<InjuredAnimalResponseDto[]> {
     const query = this.injuredQuery().orderBy('animal.created_at', 'DESC');
     if (userId !== undefined) query.andWhere('animal.user_id = :userId', { userId });
+    query.andWhere('user.is_blocked = false');
     const { entities, raw } = await query.getRawAndEntities();
     return entities.map((animal, index) =>
       this.injuredToResponse(animal, locationCoordinatesFromRaw(raw[index])),
@@ -47,6 +52,7 @@ export class AnimalsService {
   async findInjured(id: number): Promise<InjuredAnimalResponseDto> {
     const { entities, raw } = await this.injuredQuery()
       .andWhere('animal.id = :id', { id })
+      .andWhere('user.is_blocked = false')
       .getRawAndEntities();
     if (!entities[0]) throw new NotFoundException('Injured animal report not found');
     return this.injuredToResponse(entities[0], locationCoordinatesFromRaw(raw[0]));
@@ -99,12 +105,14 @@ export class AnimalsService {
       image_url: dto.imageUrl ?? null,
     });
     await item.save();
+    void this.notificationsService.notifyNearbyLostFound(item);
     return this.findLostFound(item.id);
   }
 
   async findAllLostFound(userId?: number): Promise<LostFoundResponseDto[]> {
     const query = this.lostFoundQuery().orderBy('item.created_at', 'DESC');
     if (userId !== undefined) query.andWhere('item.user_id = :userId', { userId });
+    query.andWhere('user.is_blocked = false');
     const { entities, raw } = await query.getRawAndEntities();
     return entities.map((item, index) =>
       this.lostFoundToResponse(item, locationCoordinatesFromRaw(raw[index])),
@@ -114,6 +122,7 @@ export class AnimalsService {
   async findLostFound(id: number): Promise<LostFoundResponseDto> {
     const { entities, raw } = await this.lostFoundQuery()
       .andWhere('item.id = :id', { id })
+      .andWhere('user.is_blocked = false')
       .getRawAndEntities();
     if (!entities[0]) throw new NotFoundException('Lost/found report not found');
     return this.lostFoundToResponse(entities[0], locationCoordinatesFromRaw(raw[0]));

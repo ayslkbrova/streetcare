@@ -127,14 +127,19 @@ export default function ShelterDetailPage({ params }: { params: Promise<{ id: st
                 <h1 className="text-2xl font-bold text-foreground font-serif md:text-3xl">{shelter.title}</h1>
               </ContentLanguageText>
             </div>
-            {shelter.status === "pending" && (
-              <Badge variant="outline" className="rounded-full">{enums("status.pending")}</Badge>
-            )}
+            <Badge variant={shelter.status === "approved" ? "default" : "outline"} className="rounded-full">
+              {enums(`status.${shelter.status}`)}
+            </Badge>
           </div>
-          <p className="flex items-start gap-3 text-sm text-muted-foreground">
+          <div className="flex items-start gap-3 text-sm text-muted-foreground">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
             <ContentLanguageText language={shelter.language} showBadge={false}>{shelter.address}</ContentLanguageText>
-          </p>
+          </div>
+          {isOwner && shelter.status === "rejected" && shelter.rejectionReason && (
+            <p className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
+              {shelter.rejectionReason}
+            </p>
+          )}
           {shelter.latitude !== null && shelter.longitude !== null && (
             <StaticLocationMap latitude={shelter.latitude} longitude={shelter.longitude} type="shelter" status={shelter.status} />
           )}

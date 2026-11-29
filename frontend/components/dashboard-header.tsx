@@ -1,11 +1,12 @@
 "use client"
 
-import { Bell, Menu } from "lucide-react"
+import { Menu } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useCurrentUser } from "@/hooks/use-current-user"
 import { LanguageSwitcher } from "@/components/language-switcher"
+import { NotificationBell } from "@/components/notification-bell"
 
 export function DashboardHeader({ onMenuClick }: { onMenuClick: () => void }) {
   const { firstName, initials, avatar } = useCurrentUser()
@@ -33,10 +34,7 @@ export function DashboardHeader({ onMenuClick }: { onMenuClick: () => void }) {
 
       <div className="flex items-center gap-2">
         <LanguageSwitcher />
-        <Button variant="ghost" size="icon" className="relative" aria-label={t("notifications")}>
-          <Bell className="h-5 w-5 text-muted-foreground" />
-          <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary" />
-        </Button>
+        <NotificationBell label={t("notifications")} />
         <Avatar className="h-9 w-9 cursor-pointer">
           {avatar && <AvatarImage src={avatar} alt={t("profilePhoto")} />}
           <AvatarFallback className="bg-primary/10 text-sm font-semibold text-primary">

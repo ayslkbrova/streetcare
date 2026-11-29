@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, Link } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
@@ -19,6 +19,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (localStorage.getItem('account_blocked_notice') === '1') {
+      localStorage.removeItem('account_blocked_notice');
+      setError(te('accountBlocked'));
+    }
+  }, [te]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

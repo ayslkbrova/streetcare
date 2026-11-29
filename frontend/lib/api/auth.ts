@@ -18,6 +18,7 @@ export interface RegisterRequest {
 export interface AuthResponse {
   id: number;
   email: string;
+  role: 'user' | 'admin';
   token: string;
   profile: {
     firstName: string;
@@ -46,6 +47,14 @@ export function updateStoredProfile(profile: {
     ...current,
     profile: { ...current.profile, ...profile },
   }));
+  window.dispatchEvent(new Event('auth-user-updated'));
+}
+
+export function updateStoredRole(role: 'user' | 'admin') {
+  if (typeof window === 'undefined') return;
+  const current = authService.getCurrentUser();
+  if (!current) return;
+  localStorage.setItem(USER_KEY, JSON.stringify({ ...current, role }));
   window.dispatchEvent(new Event('auth-user-updated'));
 }
 

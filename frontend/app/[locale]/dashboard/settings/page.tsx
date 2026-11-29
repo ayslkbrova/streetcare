@@ -15,6 +15,16 @@ import { authService, updateStoredProfile } from "@/lib/api/auth"
 import { uploadImage } from "@/lib/api/uploads"
 import { usersService, type UpdateProfileRequest } from "@/lib/api/users"
 import { translateApiError } from "@/lib/translate-api-error"
+import { LocationPicker } from "@/components/map/location-picker"
+import type { MapCoordinates } from "@/components/map/map-types"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { notificationsService, type NotificationSettings } from "@/lib/api/notifications"
 
 type ProfileForm = {
   firstName: string
@@ -46,6 +56,16 @@ export default function SettingsPage() {
   const [deleteConfirmed, setDeleteConfirmed] = useState(false)
   const [error, setError] = useState("")
   const [message, setMessage] = useState("")
+  const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>({
+    enabled: true,
+    latitude: null,
+    longitude: null,
+    radiusM: 200,
+  })
+  const [notificationSettingsLoading, setNotificationSettingsLoading] = useState(true)
+  const [notificationSettingsSaving, setNotificationSettingsSaving] = useState(false)
+  const [notificationSettingsError, setNotificationSettingsError] = useState("")
+  const [notificationSettingsMessage, setNotificationSettingsMessage] = useState("")
 
   useEffect(() => {
     let active = true
@@ -74,6 +94,15 @@ export default function SettingsPage() {
     }
 
     loadProfile()
+    void notificationsService.getSettings().then((response) => {
+      if (!active) return
+      if (response.error || !response.data) {
+        setNotificationSettingsError(t("notificationLoadError"))
+      } else {
+        setNotificationSettings(response.data)
+      }
+      setNotificationSettingsLoading(false)
+    })
     return () => {
       active = false
     }
@@ -104,7 +133,6 @@ export default function SettingsPage() {
       setError(translateApiError(response.error ?? "", te) || t("saveError"))
       return
     }
-
     updateStoredProfile({
       firstName: profile.firstName,
       lastName: profile.lastName,
@@ -112,6 +140,31 @@ export default function SettingsPage() {
     })
     setMessage(t("saved"))
   }
+
+  const handleSaveNotificationSettings = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setNotificationSettingsSaving(true)
+    setNotificationSettingsError("")
+    setNotificationSettingsMessage("")
+    const response = await notificationsService.updateSettings({
+      enabled: notificationSettings.enabled,
+      radiusM: notificationSettings.radiusM,
+      latitude: notificationSettings.latitude,
+      longitude: notificationSettings.longitude,
+    })
+    setNotificationSettingsSaving(false)
+    if (response.error || !response.data) {
+      setNotificationSettingsError(t("notificationSaveError"))
+      return
+    }
+    setNotificationSettings(response.data)
+    setNotificationSettingsMessage(t("notificationSaved"))
+  }
+
+  const notificationLocation: MapCoordinates | null =
+    notificationSettings.latitude !== null && notificationSettings.longitude !== null
+      ? { latitude: notificationSettings.latitude, longitude: notificationSettings.longitude }
+      : null
 
   const handleAvatarChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -296,43 +349,79 @@ export default function SettingsPage() {
             <CardDescription>{t("notificationsText")}</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col gap-4">
-              {[
-                {
-                  label: t("donationUpdates"),
-                  desc: t("donationUpdatesText"),
-                },
-                {
-                  label: t("newShelters"),
-                  desc: t("newSheltersText"),
-                },
-                {
-                  label: t("lostFound"),
-                  desc: t("lostFoundText"),
-                },
-                {
-                  label: t("community"),
-                  desc: t("communityText"),
-                },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="flex items-center justify-between rounded-lg border border-border/60 px-4 py-3"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
-                      {item.label}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{item.desc}</p>
-                  </div>
-                  <label className="relative inline-flex cursor-pointer items-center">
-                    <input type="checkbox" defaultChecked className="peer sr-only" />
-                    <div className="h-6 w-11 rounded-full bg-border transition-colors after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-card after:transition-all after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-full" />
-                    <span className="sr-only">{t("toggle", { label: item.label })}</span>
-                  </label>
+            {notificationSettingsLoading ? (
+              <div className="flex flex-col gap-4">
+                <Skeleton className="h-16 w-full" />
+                <Skeleton className="h-9 w-full" />
+                <Skeleton className="h-64 w-full" />
+              </div>
+            ) : (
+              <form onSubmit={handleSaveNotificationSettings} className="flex flex-col gap-5">
+                <label className="flex items-center justify-between gap-4 rounded-lg border border-border/60 px-4 py-3">
+                  <span>
+                    <span className="block text-sm font-medium text-foreground">{t("notificationEnabled")}</span>
+                    <span className="block text-xs text-muted-foreground">{t("notificationEnabledText")}</span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-primary"
+                    checked={notificationSettings.enabled}
+                    onChange={(event) => setNotificationSettings((current) => ({ ...current, enabled: event.target.checked }))}
+                  />
+                </label>
+
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="notification-radius">{t("notificationRadius")}</Label>
+                  <Select
+                    value={String(notificationSettings.radiusM)}
+                    onValueChange={(value) => setNotificationSettings((current) => ({ ...current, radiusM: Number(value) }))}
+                  >
+                    <SelectTrigger id="notification-radius" className="w-full sm:w-56">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {[100, 200, 500, 1000, 5000].map((radius) => (
+                        <SelectItem key={radius} value={String(radius)}>
+                          {t("meters", { count: radius })}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
-              ))}
-            </div>
+
+                <LocationPicker
+                  value={notificationLocation}
+                  label={t("notificationLocationLabel")}
+                  unsetHint={t("notificationLocationUnset")}
+                  onChange={(point) => setNotificationSettings((current) => ({
+                    ...current,
+                    latitude: point?.latitude ?? null,
+                    longitude: point?.longitude ?? null,
+                  }))}
+                />
+                {notificationLocation ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-fit"
+                    onClick={() => setNotificationSettings((current) => ({ ...current, latitude: null, longitude: null }))}
+                  >
+                    {t("clearNotificationLocation")}
+                  </Button>
+                ) : null}
+
+                {notificationSettingsError && (
+                  <p className="text-sm text-destructive" role="alert">{notificationSettingsError}</p>
+                )}
+                {notificationSettingsMessage && (
+                  <p className="text-sm text-primary" role="status">{notificationSettingsMessage}</p>
+                )}
+                <Button type="submit" className="w-fit rounded-full" disabled={notificationSettingsSaving}>
+                  {notificationSettingsSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {t("saveNotificationSettings")}
+                </Button>
+              </form>
+            )}
           </CardContent>
         </Card>
 

@@ -14,6 +14,7 @@ export interface UpdateProfileRequest {
 export interface MeResponse {
   id: number;
   email: string;
+  role: 'user' | 'admin';
   profile: {
     firstName: string;
     lastName: string;

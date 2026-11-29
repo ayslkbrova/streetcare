@@ -24,5 +24,5 @@ export function useCurrentUser() {
     (user?.email?.[0] ?? '?').toUpperCase();
   const avatar = user?.profile?.avatar;
 
-  return { user, ready, firstName: firstName || fullName, fullName, initials, avatar };
+  return { user, ready, role: user?.role ?? 'user', firstName: firstName || fullName, fullName, initials, avatar };
 }

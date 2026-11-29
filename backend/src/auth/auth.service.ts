@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { DataSource } from 'typeorm';
 import * as bcrypt from 'bcrypt';
@@ -47,8 +47,10 @@ export class AuthService {
     // password has select:false, so ask for it explicitly
     const user = await UserEntity.findOne({
       where: { email: dto.email },
-      select: { id: true, email: true, password: true },
+      select: { id: true, email: true, password: true, role: true, is_blocked: true },
     });
+
+    if (user?.is_blocked) throw new ForbiddenException('Account is blocked');
 
     // Same message for "no user" and "wrong password" — don't reveal which emails exist
     if (!user || !(await bcrypt.compare(dto.password, user.password))) {
@@ -60,10 +62,11 @@ export class AuthService {
   }
 
   private async buildResponse(user: UserEntity, profile: ProfileEntity | null): Promise<AuthResponseDto> {
-    const payload: JwtPayload = { sub: user.id, email: user.email };
+    const payload: JwtPayload = { sub: user.id, email: user.email, role: user.role };
     return {
       id: user.id,
       email: user.email,
+      role: user.role,
       token: await this.jwtService.signAsync(payload),
       profile: {
         firstName: profile?.firstName ?? '',

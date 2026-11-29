@@ -30,7 +30,8 @@ export interface ShelterResponse {
   phone: string | null;
   workingHours: string | null;
   description: string | null;
-  status: 'pending' | 'approved';
+  status: 'pending' | 'approved' | 'rejected';
+  rejectionReason: string | null;
   userId: number;
   userName: string;
   createdAt: string;
