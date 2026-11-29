@@ -7,6 +7,8 @@ import { createLocationPoint, locationCoordinatesFromRaw } from '../shared/locat
 import { CreateShelterDto } from './dto/create-shelter.dto';
 import { UpdateShelterDto } from './dto/update-shelter.dto';
 import { ShelterResponseDto } from './dto/shelter-response.dto';
+import type { JwtPayload } from '../auth/jwt-payload';
+import { UserRole } from '../database/entities/user.entity';
 
 @Injectable()
 export class SheltersService {
@@ -25,24 +27,38 @@ export class SheltersService {
       status: ShelterStatus.PENDING,
     });
     await shelter.save();
-    return this.findOne(shelter.id);
+    return this.findOne(shelter.id, { sub: userId, role: UserRole.USER });
   }
 
-  async findAll(userId?: number): Promise<ShelterResponseDto[]> {
+  async findAll(userId?: number, includeNonPublic = false): Promise<ShelterResponseDto[]> {
     const query = this.shelterQuery().orderBy('shelter.created_at', 'DESC');
-    if (userId !== undefined) query.andWhere('shelter.user_id = :userId', { userId });
+    query.andWhere('user.is_blocked = false');
+    if (userId !== undefined) {
+      query.andWhere('shelter.user_id = :userId', { userId });
+    }
+    if (userId === undefined || !includeNonPublic) {
+      query.andWhere('shelter.status = :status', { status: ShelterStatus.APPROVED });
+    }
     const { entities, raw } = await query.getRawAndEntities();
     return entities.map((shelter, index) =>
       this.toResponse(shelter, locationCoordinatesFromRaw(raw[index])),
     );
   }
 
-  async findOne(id: number): Promise<ShelterResponseDto> {
-    const { entities, raw } = await this.shelterQuery()
-      .andWhere('shelter.id = :id', { id })
-      .getRawAndEntities();
+  async findOne(id: number, viewer?: Pick<JwtPayload, 'sub' | 'role'>): Promise<ShelterResponseDto> {
+    const query = this.shelterQuery().andWhere('shelter.id = :id', { id });
+    if (viewer?.role !== UserRole.ADMIN) query.andWhere('user.is_blocked = false');
+    const { entities, raw } = await query.getRawAndEntities();
     if (!entities[0]) throw new NotFoundException('Shelter not found');
-    return this.toResponse(entities[0], locationCoordinatesFromRaw(raw[0]));
+    const shelter = entities[0];
+    if (
+      shelter.status !== ShelterStatus.APPROVED &&
+      viewer?.sub !== shelter.user_id &&
+      viewer?.role !== UserRole.ADMIN
+    ) {
+      throw new NotFoundException('Shelter not found');
+    }
+    return this.toResponse(shelter, locationCoordinatesFromRaw(raw[0]));
   }
 
   async update(id: number, userId: number, dto: UpdateShelterDto): Promise<ShelterResponseDto> {
@@ -62,7 +78,7 @@ export class SheltersService {
     if (dto.description !== undefined) s.description = dto.description;
 
     await s.save();
-    return this.findOne(id);
+    return this.findOne(id, { sub: userId, role: UserRole.USER });
   }
 
   async remove(id: number, userId: number): Promise<{ message: string }> {
@@ -101,6 +117,7 @@ export class SheltersService {
       phone: s.phone,
       workingHours: s.working_hours,
       description: s.description,
+      rejectionReason: s.rejection_reason,
       status: s.status,
       userId: s.user_id,
       userName: displayName(s.user),

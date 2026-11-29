@@ -61,9 +61,13 @@ export class ShelterEntity extends BaseEntity {
   @Column({
     type: 'enum',
     enum: ShelterStatus,
+    enumName: 'shelters_status_enum',
     default: ShelterStatus.PENDING,
   })
   status: ShelterStatus;
+
+  @Column({ type: 'text', nullable: true })
+  rejection_reason: string | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   created_at: Date;

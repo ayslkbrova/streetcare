@@ -34,14 +34,16 @@ export class NearbyService {
     if (requestedTypes.has('injured')) {
       const builder = this.injuredRepository
         .createQueryBuilder('item')
+        .innerJoin('item.user', 'user')
         .addSelect('ST_Y(item.location_point::geometry)', 'latitude')
         .addSelect('ST_X(item.location_point::geometry)', 'longitude')
         .addSelect(DISTANCE_EXPRESSION, 'distance_meters')
         .where('item.location_point IS NOT NULL')
         .andWhere('item.status <> :resolvedStatus', { resolvedStatus: 'resolved' })
+        .andWhere('user.is_blocked = false')
         .andWhere(WITHIN_EXPRESSION)
         .setParameters(parameters)
-        .orderBy(DISTANCE_EXPRESSION, 'ASC')
+        .orderBy('distance_meters', 'ASC')
         .take(100);
       const { entities, raw } = await builder.getRawAndEntities();
       entities.forEach((item, index) => {
@@ -65,14 +67,16 @@ export class NearbyService {
     if (requestedTypes.has('lostFound')) {
       const builder = this.lostFoundRepository
         .createQueryBuilder('item')
+        .innerJoin('item.user', 'user')
         .addSelect('ST_Y(item.location_point::geometry)', 'latitude')
         .addSelect('ST_X(item.location_point::geometry)', 'longitude')
         .addSelect(DISTANCE_EXPRESSION, 'distance_meters')
         .where('item.location_point IS NOT NULL')
         .andWhere('item.is_resolved = false')
+        .andWhere('user.is_blocked = false')
         .andWhere(WITHIN_EXPRESSION)
         .setParameters(parameters)
-        .orderBy(DISTANCE_EXPRESSION, 'ASC')
+        .orderBy('distance_meters', 'ASC')
         .take(100);
       const { entities, raw } = await builder.getRawAndEntities();
       entities.forEach((item, index) => {
@@ -95,13 +99,16 @@ export class NearbyService {
     if (requestedTypes.has('shelter')) {
       const builder = this.shelterRepository
         .createQueryBuilder('item')
+        .innerJoin('item.user', 'user')
         .addSelect('ST_Y(item.location_point::geometry)', 'latitude')
         .addSelect('ST_X(item.location_point::geometry)', 'longitude')
         .addSelect(DISTANCE_EXPRESSION, 'distance_meters')
         .where('item.location_point IS NOT NULL')
+        .andWhere('item.status = :approvedStatus', { approvedStatus: 'approved' })
+        .andWhere('user.is_blocked = false')
         .andWhere(WITHIN_EXPRESSION)
         .setParameters(parameters)
-        .orderBy(DISTANCE_EXPRESSION, 'ASC')
+        .orderBy('distance_meters', 'ASC')
         .take(100);
       const { entities, raw } = await builder.getRawAndEntities();
       entities.forEach((item, index) => {

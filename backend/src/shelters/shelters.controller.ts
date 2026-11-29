@@ -16,6 +16,7 @@ import { CreateShelterDto } from './dto/create-shelter.dto';
 import { UpdateShelterDto } from './dto/update-shelter.dto';
 import { ShelterResponseDto } from './dto/shelter-response.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { JwtPayload } from '../auth/jwt-payload';
 
@@ -31,7 +32,7 @@ export class SheltersController {
   @Get('me')
   @UseGuards(JwtAuthGuard)
   findMine(@CurrentUser() user: JwtPayload): Promise<ShelterResponseDto[]> {
-    return this.sheltersService.findAll(user.sub);
+    return this.sheltersService.findAll(user.sub, true);
   }
 
   @Get('user/:userId')
@@ -40,8 +41,12 @@ export class SheltersController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number): Promise<ShelterResponseDto> {
-    return this.sheltersService.findOne(id);
+  @UseGuards(OptionalJwtAuthGuard)
+  findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload | undefined,
+  ): Promise<ShelterResponseDto> {
+    return this.sheltersService.findOne(id, user);
   }
 
   @Post()

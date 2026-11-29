@@ -81,6 +81,18 @@ export class ApiClient {
         if (typeof window !== 'undefined') localStorage.removeItem('auth_user');
       }
 
+      if (response.status === 403 && data?.message === 'Account is blocked') {
+        this.clearToken();
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('auth_user');
+          if (!window.location.pathname.endsWith('/login')) {
+            localStorage.setItem('account_blocked_notice', '1');
+            const locale = window.location.pathname.split('/')[1] || 'az';
+            window.location.assign(`/${locale}/login`);
+          }
+        }
+      }
+
       if (!response.ok) {
         // NestJS validation errors come as message: string[]
         const message = Array.isArray(data?.message) ? data.message.join(', ') : data?.message;
@@ -110,6 +122,13 @@ export class ApiClient {
   async put<T>(endpoint: string, body: any): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, {
       method: 'PUT',
+      body: JSON.stringify(body),
+    });
+  }
+
+  async patch<T>(endpoint: string, body: any): Promise<ApiResponse<T>> {
+    return this.request<T>(endpoint, {
+      method: 'PATCH',
       body: JSON.stringify(body),
     });
   }

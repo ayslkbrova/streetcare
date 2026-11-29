@@ -4,6 +4,7 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import { Manrope, Montserrat, Geist_Mono } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
+import { Toaster } from '@/components/ui/toaster';
 import '../globals.css';
 
 const manrope = Manrope({
@@ -62,6 +63,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       >
         <NextIntlClientProvider messages={messages} timeZone={timeZone} now={now}>
           {children}
+          <Toaster />
         </NextIntlClientProvider>
       </body>
     </html>

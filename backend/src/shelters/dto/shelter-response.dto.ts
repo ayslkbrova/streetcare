@@ -14,6 +14,7 @@ export class ShelterResponseDto {
   phone: string | null;
   workingHours: string | null;
   description: string | null;
+  rejectionReason: string | null;
   status: ShelterStatus;
   userId: number;
   userName: string;

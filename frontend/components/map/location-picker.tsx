@@ -15,9 +15,13 @@ const LocationPickerMap = dynamic(() => import('./location-picker-map'), {
 export function LocationPicker({
   value,
   onChange,
+  label,
+  unsetHint,
 }: {
   value: MapCoordinates | null;
   onChange: (point: MapCoordinates | null) => void;
+  label?: string;
+  unsetHint?: string;
 }) {
   const t = useTranslations('locationPicker');
   const format = useFormatter();
@@ -41,7 +45,7 @@ export function LocationPicker({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium text-foreground">{t('label')}</p>
+        <p className="text-sm font-medium text-foreground">{label ?? t('label')}</p>
         <Button type="button" variant="outline" size="sm" onClick={useMyLocation}>
           <LocateFixed className="mr-2 h-4 w-4" />
           {t('useMyLocation')}
@@ -50,13 +54,16 @@ export function LocationPicker({
       <div className="h-48 overflow-hidden rounded-lg border border-border md:h-64">
         <LocationPickerMap value={value} onPick={onChange} />
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className={unsetHint
+        ? 'text-xs font-medium text-amber-700 dark:text-amber-300'
+        : 'text-xs text-muted-foreground'}
+      >
         {value
           ? t('coordinates', {
               latitude: format.number(value.latitude, { maximumFractionDigits: 5 }),
               longitude: format.number(value.longitude, { maximumFractionDigits: 5 }),
             })
-          : t('optionalHint')}
+          : unsetHint ?? t('optionalHint')}
       </p>
       {locationError && <p role="status" className="text-xs text-destructive">{locationError}</p>}
     </div>

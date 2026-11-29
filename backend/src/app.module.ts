@@ -11,6 +11,8 @@ import { SheltersModule } from './shelters/shelters.module';
 import { CategoriesModule } from './categories/categories.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { NearbyModule } from './nearby/nearby.module';
+import { AdminModule } from './admin/admin.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -44,6 +46,8 @@ import { NearbyModule } from './nearby/nearby.module';
     CategoriesModule,
     UploadsModule,
     NearbyModule,
+    AdminModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}

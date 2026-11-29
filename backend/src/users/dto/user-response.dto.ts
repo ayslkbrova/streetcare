@@ -1,3 +1,5 @@
+import { UserRole } from '../../database/entities/user.entity';
+
 export class ProfileDto {
   firstName: string;
   lastName: string;
@@ -11,6 +13,7 @@ export class ProfileDto {
 export class UserResponseDto {
   id: number;
   email: string;
+  role: UserRole;
   profile: ProfileDto;
   createdAt: Date;
 }

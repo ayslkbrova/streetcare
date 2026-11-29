@@ -26,6 +26,7 @@ type MyPostItem = {
   language: PostResponse["language"]
   href: string
   location: string
+  rejectionReason?: string | null
   amountRaised?: number
   fundingGoal?: number | null
 }
@@ -83,6 +84,7 @@ function mapShelter(shelter: ShelterResponse): MyPostItem {
     language: shelter.language,
     href: `/dashboard/shelters/${shelter.id}`,
     location: shelter.address,
+    rejectionReason: shelter.rejectionReason,
   }
 }
 
@@ -142,6 +144,7 @@ export default function MyPostsPage() {
   function statusLabel(status: string) {
     if (status === "pending") return enums("status.pending")
     if (status === "approved") return enums("status.approved")
+    if (status === "rejected") return enums("status.rejected")
     if (status === "resolved") return enums("status.resolved")
     if (status === "closed") return enums("status.closed")
     if (status === "completed") return enums("status.completed")
@@ -245,6 +248,9 @@ export default function MyPostsPage() {
                       {statusLabel(item.status)}
                     </Badge>
                   </div>
+                  {item.kind === "shelter" && item.status === "rejected" && item.rejectionReason && (
+                    <p className="text-xs text-destructive sm:max-w-xs">{item.rejectionReason}</p>
+                  )}
                 </Link>
               ))}
             </div>

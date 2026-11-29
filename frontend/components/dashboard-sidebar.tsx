@@ -19,6 +19,7 @@ import {
   LogOut,
   PawPrint,
   X,
+  Shield,
 } from "lucide-react"
 
 const navItems = [
@@ -43,6 +44,9 @@ export function DashboardSidebar({
   const t = useTranslations("sidebar.sharedComponents.dashboard")
   const settingsT = useTranslations("settings.sharedComponents.dashboardSidebar")
   const { user, fullName, initials, avatar } = useCurrentUser()
+  const visibleNavItems = user?.role === "admin"
+    ? [...navItems, { key: "admin", href: "/admin", icon: Shield }]
+    : navItems
 
   const handleSignOut = async () => {
     await authService.logout()
@@ -88,7 +92,7 @@ export function DashboardSidebar({
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-3 py-4">
           <div className="flex flex-col gap-1">
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const isActive =
                 item.href === "/dashboard"
                   ? pathname === "/dashboard"
