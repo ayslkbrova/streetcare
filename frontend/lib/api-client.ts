@@ -1,6 +1,6 @@
 'use client';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export interface ApiResponse<T = any> {
   data?: T;
@@ -63,7 +63,10 @@ export class ApiClient {
     endpoint: string,
     options: RequestInit & { method?: string } = {},
   ): Promise<ApiResponse<T>> {
-    const url = `${API_BASE_URL}${endpoint}`;
+    if (!API_BASE_URL) {
+      return { error: 'NEXT_PUBLIC_API_URL is not configured' };
+    }
+    const url = `${API_BASE_URL.replace(/\/+$/, '')}${endpoint}`;
 
     try {
       const response = await fetch(url, {

@@ -12,9 +12,13 @@ export class SupabaseService {
 
   constructor(config: ConfigService) {
     const url = config.get<string>('SUPABASE_URL');
-    const key = config.get<string>('SUPABASE_SERVICE_ROLE_KEY');
+    const key =
+      config.get<string>('SUPABASE_SERVICE_KEY') ||
+      config.get<string>('SUPABASE_SERVICE_ROLE_KEY');
     if (!url || !key) {
-      throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in .env');
+      throw new Error(
+        'SUPABASE_URL and SUPABASE_SERVICE_KEY (or SUPABASE_SERVICE_ROLE_KEY) must be configured',
+      );
     }
     this.client = createClient(url, key, { auth: { persistSession: false } });
   }
